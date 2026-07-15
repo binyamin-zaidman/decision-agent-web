@@ -1,0 +1,21 @@
+import userRepository from "../repositories/userRepository";
+import { BreachedPasswordError } from "../types/errors";
+import { RegisterInput, User } from "../types/userType";
+import breachService from "./breachService";
+import passwordService from "./passwordService";
+
+export async function registerUser(input: RegisterInput): Promise<User> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  if (await breachService.isPasswordBreached(input.password)) {
+    throw new BreachedPasswordError();
+  }
+  const hashedPassword = await passwordService.hashPassword(input.password);
+
+  const result = userRepository.createUser({
+    email: normalizedEmail,
+    password_hash: hashedPassword,
+    display_name: input.display_name
+  });
+
+  return result;
+}
