@@ -1,8 +1,12 @@
 import userRepository from "../repositories/userRepository";
-import { BreachedPasswordError } from "../types/errors";
-import { RegisterInput, User } from "../types/userType";
+import {
+  BreachedPasswordError,
+  InvalidCredentialsError
+} from "../types/errors";
+import { LoginInput, RegisterInput, User } from "../types/userType";
 import breachService from "./breachService";
 import passwordService from "./passwordService";
+import { randomBytes } from "node:crypto";
 
 export async function registerUser(input: RegisterInput): Promise<User> {
   const normalizedEmail = input.email.trim().toLowerCase();
@@ -18,4 +22,23 @@ export async function registerUser(input: RegisterInput): Promise<User> {
   });
 
   return result;
+}
+const dummyHashPromise = passwordService.hashPassword(
+  randomBytes(32).toString("hex")
+);
+
+export async function loginUser(input: LoginInput): Promise<User> {
+  const normalizedEmail = input.email.trim().toLowerCase();
+  const user = await userRepository.findByEmail(normalizedEmail);
+
+  const hashToCheck = user?.password_hash ?? (await dummyHashPromise);
+  const isMatch = await passwordService.verifyPassword(
+    hashToCheck,
+    input.password
+  );
+
+  if (!user || !isMatch) {
+    throw new InvalidCredentialsError();
+  }
+  return user;
 }

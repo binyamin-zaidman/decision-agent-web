@@ -16,3 +16,8 @@ export interface CreateUserInput {
   password_hash: string;
   display_name: string | null;
 }
+
+export interface LoginInput {
+  email: string;
+  password: string;
+}
