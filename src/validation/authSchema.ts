@@ -6,3 +6,8 @@ export const registerSchema = z.object({
   display_name: z.string().trim().max(100).optional()
     .transform((v) => (v && v.length > 0 ? v : null)),
 });
+
+export const loginSchema = z.object({
+  email: z.string().trim().toLowerCase().email("invalid credentials").max(255),
+  password: z.string().min(1).max(128),
+});

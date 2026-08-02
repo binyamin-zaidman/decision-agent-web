@@ -30,7 +30,13 @@ async function findByEmail(email: string): Promise<User | null> {
   return result.rows[0] ?? null;
 }
 
+async function findById(id: string): Promise<User | null> {
+  const result = await pool.query<User>("SELECT * FROM users WHERE id = $1", [id]);
+  return result.rows[0] ?? null;
+}
+
 export default {
   createUser,
-  findByEmail
+  findByEmail,
+  findById
 };

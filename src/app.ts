@@ -1,6 +1,9 @@
 import express from "express";
+import session from "express-session";
 import nunjucks from "nunjucks";
 import userRoute from "./routes/userRoute";
+import connectPgSimple from "connect-pg-simple";
+import { pool } from "./db/pool";
 
 export function createApp() {
   const app = express();
@@ -8,6 +11,27 @@ export function createApp() {
   app.set("view engine", "njk");
   app.use(express.urlencoded({ extended: false }));
   app.use(express.static("public"));
+  const PgSession = connectPgSimple(session);
+
+  if (!process.env.SESSION_SECRET) {
+    throw new Error("SESSION_SECRET is missing");
+  }
+
+  app.use(
+    session({
+      store: new PgSession({ pool: pool, tableName: "session" }),
+      secret: process.env.SESSION_SECRET,
+      resave: false,
+      saveUninitialized: false, // No session for anonymous visitor.
+      rolling: true, // The expiration period renews with every activity.
+      cookie: {
+        httpOnly: true, //JS cannot read → XSS does not steal
+        secure: process.env.NODE_ENV === "production", // HTTPS only in production
+        sameSite: "lax", // First line of defense against CSRF
+        maxAge: 1000 * 60 * 30 // 30 minutes
+      }
+    })
+  );
   app.use("/", userRoute);
   return app;
 }
