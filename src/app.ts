@@ -6,14 +6,28 @@ import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db/pool";
 import { exposeCsrfToken } from "./middleware/csrf";
 import helmet from "helmet";
+import { exposeNonceToken } from "./middleware/csp";
 
 export function createApp() {
   const app = express();
   nunjucks.configure("src/views", { autoescape: true, express: app });
   app.set("view engine", "njk");
-  app.use(helmet({ contentSecurityPolicy: false }));
+  app.use(exposeNonceToken);
+  app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as any).locals.cspNonce}'`],
+        styleSrc: ["'self'"],
+        upgradeInsecureRequests: null
+      },
+      // reportOnly: true  if true print information no blocked else blocked 
+    }
+  })
+);
   app.use(express.urlencoded({ extended: false }));
-  app.use(express.static("public"));
+  app.use(express.static("src/public"));
   const PgSession = connectPgSimple(session);
 
   if (!process.env.SESSION_SECRET) {
@@ -35,6 +49,7 @@ export function createApp() {
       }
     })
   );
+
   app.use("/", exposeCsrfToken, userRoute);
   return app;
 }
