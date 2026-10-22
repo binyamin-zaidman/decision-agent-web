@@ -6,6 +6,6 @@
   <p>אימייל: {{ user.email }}</p>
   <p>שם: {{ user.display_name}}</p>
   <p>תפקיד: {{ user.role }}</p>
-  <form method="POST" action="/logout"><button type="submit">התנתק</button></form>
+  <form method="POST" action="/logout"><input type="hidden" name="_csrf" value="{{ csrfToken }}"><button type="submit">התנתק</button></form>
 </body>
 </html>

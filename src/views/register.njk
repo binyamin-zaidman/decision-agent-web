@@ -10,6 +10,7 @@
 <ul style="color:red">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
 {% endif %}
   <form method="POST" action="/register">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     <label>אימייל: <input type="email" name="email" required></label><br><br>
     <label>סיסמה: <input type="password" name="password" required></label><br><br>
     <label>שם תצוגה: <input type="text" name="display_name"></label><br><br>

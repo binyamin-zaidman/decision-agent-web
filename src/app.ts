@@ -4,6 +4,7 @@ import nunjucks from "nunjucks";
 import userRoute from "./routes/userRoute";
 import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db/pool";
+import { exposeCsrfToken } from "./middleware/csrf";
 
 export function createApp() {
   const app = express();
@@ -22,7 +23,7 @@ export function createApp() {
       store: new PgSession({ pool: pool, tableName: "session" }),
       secret: process.env.SESSION_SECRET,
       resave: false,
-      saveUninitialized: false, // No session for anonymous visitor.
+      saveUninitialized: false,
       rolling: true, // The expiration period renews with every activity.
       cookie: {
         httpOnly: true, //JS cannot read → XSS does not steal
@@ -32,6 +33,6 @@ export function createApp() {
       }
     })
   );
-  app.use("/", userRoute);
+  app.use("/", exposeCsrfToken, userRoute);
   return app;
 }
