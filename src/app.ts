@@ -21,8 +21,7 @@ export function createApp() {
         scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as any).locals.cspNonce}'`],
         styleSrc: ["'self'"],
         upgradeInsecureRequests: null
-      },
-      // reportOnly: true  if true print information no blocked else blocked 
+      }
     }
   })
 );
