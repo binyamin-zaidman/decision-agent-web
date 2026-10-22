@@ -5,11 +5,13 @@ import userRoute from "./routes/userRoute";
 import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db/pool";
 import { exposeCsrfToken } from "./middleware/csrf";
+import helmet from "helmet";
 
 export function createApp() {
   const app = express();
   nunjucks.configure("src/views", { autoescape: true, express: app });
   app.set("view engine", "njk");
+  app.use(helmet({ contentSecurityPolicy: false }));
   app.use(express.urlencoded({ extended: false }));
   app.use(express.static("public"));
   const PgSession = connectPgSimple(session);
