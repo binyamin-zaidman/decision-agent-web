@@ -33,6 +33,10 @@ export function createApp() {
     throw new Error("SESSION_SECRET is missing");
   }
 
+  if (!process.env.APP_ORIGIN) {
+    throw new Error("APP_ORIGIN is missing");
+  }
+
   app.use(
     session({
       store: new PgSession({ pool: pool, tableName: "session" }),
