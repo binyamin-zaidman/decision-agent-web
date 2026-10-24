@@ -4,17 +4,37 @@ import nunjucks from "nunjucks";
 import userRoute from "./routes/userRoute";
 import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db/pool";
+import { exposeCsrfToken } from "./middleware/csrf";
+import helmet from "helmet";
+import { exposeNonceToken } from "./middleware/csp";
 
 export function createApp() {
   const app = express();
   nunjucks.configure("src/views", { autoescape: true, express: app });
   app.set("view engine", "njk");
+  app.use(exposeNonceToken);
+  app.use(
+  helmet({
+    contentSecurityPolicy: {
+      useDefaults: true,
+      directives: {
+        scriptSrc: ["'self'", (_req, res) => `'nonce-${(res as any).locals.cspNonce}'`],
+        styleSrc: ["'self'"],
+        upgradeInsecureRequests: null
+      }
+    }
+  })
+);
   app.use(express.urlencoded({ extended: false }));
-  app.use(express.static("public"));
+  app.use(express.static("src/public"));
   const PgSession = connectPgSimple(session);
 
   if (!process.env.SESSION_SECRET) {
     throw new Error("SESSION_SECRET is missing");
+  }
+
+  if (!process.env.APP_ORIGIN) {
+    throw new Error("APP_ORIGIN is missing");
   }
 
   app.use(
@@ -22,7 +42,7 @@ export function createApp() {
       store: new PgSession({ pool: pool, tableName: "session" }),
       secret: process.env.SESSION_SECRET,
       resave: false,
-      saveUninitialized: false, // No session for anonymous visitor.
+      saveUninitialized: false,
       rolling: true, // The expiration period renews with every activity.
       cookie: {
         httpOnly: true, //JS cannot read → XSS does not steal
@@ -32,6 +52,7 @@ export function createApp() {
       }
     })
   );
-  app.use("/", userRoute);
+
+  app.use("/", exposeCsrfToken, userRoute);
   return app;
 }

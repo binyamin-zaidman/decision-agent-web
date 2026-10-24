@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="he" dir="rtl">
-<head><meta charset="utf-8"><title>החשבון שלי</title></head>
+<head><meta charset="utf-8"><title>החשבון שלי</title><link rel="stylesheet" href="/style.css"></head>
 <body>
   <h1>מחובר ✅</h1>
   <p>אימייל: {{ user.email }}</p>
   <p>שם: {{ user.display_name}}</p>
   <p>תפקיד: {{ user.role }}</p>
-  <form method="POST" action="/logout"><button type="submit">התנתק</button></form>
+  <form method="POST" action="/logout"><input type="hidden" name="_csrf" value="{{ csrfToken }}"><button type="submit">התנתק</button></form>
 </body>
 </html>

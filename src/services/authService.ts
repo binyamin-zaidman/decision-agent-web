@@ -1,3 +1,4 @@
+import { randomBytes } from "node:crypto";
 import userRepository from "../repositories/userRepository";
 import {
   BreachedPasswordError,
@@ -6,7 +7,7 @@ import {
 import { LoginInput, RegisterInput, User } from "../types/userType";
 import breachService from "./breachService";
 import passwordService from "./passwordService";
-import { randomBytes } from "node:crypto";
+
 
 export async function registerUser(input: RegisterInput): Promise<User> {
   const normalizedEmail = input.email.trim().toLowerCase();
