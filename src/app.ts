@@ -22,7 +22,8 @@ export function createApp() {
         styleSrc: ["'self'"],
         upgradeInsecureRequests: null
       }
-    }
+    },referrerPolicy: { policy: "strict-origin-when-cross-origin" }
+
   })
 );
   app.use(express.urlencoded({ extended: false }));

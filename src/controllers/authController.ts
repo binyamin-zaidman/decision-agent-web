@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { loginUser, registerUser } from "../services/authService";
+import { loginUser, registerUser, updateUserProfile } from "../services/authService";
 import {
   BreachedPasswordError,
   EmailAlreadyExistsError,
@@ -90,5 +90,30 @@ async function me(req: Request, res: Response) {
   const user = await userRepository.findById(req.session.userId!); // requireLogin מבטיח שקיים
   res.render("me", { user });
 }
+async function usersList(req: Request, res: Response) {
+  const users = await userRepository.findAll();
+  res.render("admin", { users });
+}
+async function updateProfile(req: Request, res: Response) {
+  const userId = req.session.userId!;
+  const userNameToChange = req.body.display_name;
+  try {
+    await updateUserProfile(userId, userNameToChange);
+    res.redirect("/profile");
+  } catch (err) {
+    console.error("update profile failed:", err);
+    res.status(500).render("profile", {
+      errors: ["עדכון הפרופיל נכשל"],
+      values: { display_name: userNameToChange }
+    });
+  }
+}
 
-export default { showRegister, register, showLogin, login, logout, me };
+async function showProfile(req: Request, res: Response) {
+  const user = await userRepository.findById(req.session.userId!);
+  res.render("profile", { user });
+}
+
+
+
+export default { showRegister, register, showLogin, login, logout, me, usersList, showProfile, updateProfile };

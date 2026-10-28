@@ -7,7 +7,7 @@ export const originCheck = (req:Request, res:Response, next:NextFunction) => {
         return;
     }
     const origin = req.get("origin");
-    if(origin){
+    if(origin && origin !== "null"){
         if(origin === process.env.APP_ORIGIN){
             next();
             return;

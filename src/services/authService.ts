@@ -4,19 +4,19 @@ import {
   BreachedPasswordError,
   InvalidCredentialsError
 } from "../types/errors";
-import { LoginInput, RegisterInput, User } from "../types/userType";
+import { LoginInput, RegisterInput, UserData } from "../types/userType";
 import breachService from "./breachService";
 import passwordService from "./passwordService";
 
 
-export async function registerUser(input: RegisterInput): Promise<User> {
+export async function registerUser(input: RegisterInput): Promise<UserData> {
   const normalizedEmail = input.email.trim().toLowerCase();
   if (await breachService.isPasswordBreached(input.password)) {
     throw new BreachedPasswordError();
   }
   const hashedPassword = await passwordService.hashPassword(input.password);
 
-  const result = userRepository.createUser({
+  const result = await userRepository.createUser({
     email: normalizedEmail,
     password_hash: hashedPassword,
     display_name: input.display_name
@@ -28,7 +28,7 @@ const dummyHashPromise = passwordService.hashPassword(
   randomBytes(32).toString("hex")
 );
 
-export async function loginUser(input: LoginInput): Promise<User> {
+export async function loginUser(input: LoginInput): Promise<UserData> {
   const normalizedEmail = input.email.trim().toLowerCase();
   const user = await userRepository.findByEmail(normalizedEmail);
 
@@ -43,3 +43,7 @@ export async function loginUser(input: LoginInput): Promise<User> {
   }
   return user;
 }
+
+export const updateUserProfile = async (userId: string, displayName: string) => {
+  return userRepository.updateProfile(userId, displayName);
+};

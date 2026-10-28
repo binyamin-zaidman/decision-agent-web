@@ -1,10 +1,14 @@
-export interface User {
+export interface UserData {
   id: string;
   email: string;
+  display_name: string | null;
   password_hash: string;
+}
+export interface UserView {
+  id: string;
+  email: string;
   display_name: string | null;
   role: string;
-  created_at: Date;
 }
 export interface RegisterInput {
   email: string;
