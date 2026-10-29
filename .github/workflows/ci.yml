@@ -1,4 +1,4 @@
-name: Node.js CI
+name: decision-agent-web
 
 on:
   push:
