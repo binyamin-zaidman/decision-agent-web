@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>אדמין — Decision Agent</title>
+</head>
+<body>
+  <h1>ניהול משתמשים</h1>
+  {% if errors %}
+  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+
+  <table>
+    <thead>
+      <tr>
+        <th>אימייל</th>
+        <th>שם תצוגה</th>
+        <th>תפקיד</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for u in users %}
+      <tr>
+        <td>{{ u.email }}</td>
+        <td>{{ u.display_name or "—" }}</td>
+        <td>{{ u.role }}</td>
+      </tr>
+      {% else %}
+      <tr>
+        <td colspan="3">אין משתמשים</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</body>
+</html>

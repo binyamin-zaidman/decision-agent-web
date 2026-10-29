@@ -59,6 +59,13 @@ Tables: `users` (id uuid, email UNIQUE, password_hash, display_name, role, creat
 - **Never branch before the expensive work.** Login verifies against a module-level dummy argon2 hash when the user doesn't exist. Measured: 41.07ms vs 41.28ms (the naive version was 1.7ms vs 44ms — a 26x tell).
 - **Validation is server-side only.** Client-side validation is UX, not security.
 - **Blunt rules beat clever analysis.** Always parameterize, always timing-safe, always equal work — even when "it probably doesn't matter". Careful reasoning has already failed once here.
+- **CSRF middleware runs before `validate()`.** `validate()` replaces `req.body` with the Zod result, and `_csrf` is not in the schema — so Zod strips it. The reverse order 403s every form. It is also correct on its own terms: reject a forgery before doing any work.
+- **The CSRF token is exposed once via `res.locals`, never per controller.** Every `render` gets it for free, including the error re-render inside `validate()`. A per-controller approach silently shipped `value=""` on exactly those paths.
+- **Origin is compared against `APP_ORIGIN` from the environment — never against another header.** `Host`, `Origin` and `Referer` all arrive from the client; comparing two of them to each other proves nothing. Use `===`, not `startsWith`: `http://localhost:3000.evil.com` must fail.
+- **A nonce is fresh per request; a CSRF token is stable per session.** Opposite requirements, both random. A nonce in the session becomes predictable and worthless; a token regenerated per request breaks the second open tab.
+- **Roles are read fresh from the DB on every protected request — never from the session.** `requireRole` looks the user up by `req.session.userId` and checks `user.role` live. A role cached in the session is stale: a demotion wouldn't bite until re-login. Fresh lookup = instant revocation, the same reason we chose sessions over JWT.
+- **The owner of a record is derived from the session, never from the URL or body.** For "my X" (profile edit) take no `id` from the client at all — scope the query to `req.session.userId` (`WHERE id = $session`). An `id` in the URL/body is attacker-controlled input; trusting it is IDOR. (When an id must appear — Phase 6 `/decisions/:id` — add `AND user_id = $session` and return 404, not 403, for "not yours".)
+- **helmet's default `Referrer-Policy: no-referrer` breaks the Origin/Referer CSRF check.** On a form-submit navigation it makes the browser send `Origin: null` and no `Referer` (fetch/curl are unaffected — that's why it "works in curl, 403s in the browser form"). Set `referrerPolicy: { policy: "strict-origin-when-cross-origin" }` so same-origin forms carry a real Origin+Referer, and treat `Origin: "null"` as untrusted — fall through to Referer, never accept it as a valid origin.
 
 ## Known debt
 
@@ -78,4 +85,4 @@ Tables: `users` (id uuid, email UNIQUE, password_hash, display_name, role, creat
 
 ## Roadmap
 
-0 ✅ setup · 1 ✅ registration · 2 ✅ sessions/login · **3 CSRF + CSP + XSS** · 4 RBAC / IDOR · 5 hardening (rate-limit, password reset, email verification) · 6 Claude API + decision history · 7 shared decisions + invites · 8 email reminders · 9 budget + PDF · 10 design / HTTPS / production
+0 ✅ setup · 1 ✅ registration · 2 ✅ sessions/login · 3 ✅ CSRF + CSP + XSS · 4 ✅ RBAC / IDOR · **5 hardening (rate-limit, password reset, email verification)** · 6 Claude API + decision history · 7 shared decisions + invites · 8 email reminders · 9 budget + PDF · 10 design / HTTPS / production
