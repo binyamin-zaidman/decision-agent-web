@@ -48,6 +48,6 @@ export function GetAllUsers() {
   return userRepository.findAll();
 }
 
-export const updateUserProfile = async (userId: string, displayName: string) => {
+export const updateUserProfile = (userId: string, displayName: string) => {
   return userRepository.updateProfile(userId, displayName);
 };
