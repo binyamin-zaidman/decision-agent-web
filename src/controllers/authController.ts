@@ -1,5 +1,5 @@
 import type { Request, Response } from "express";
-import { loginUser, registerUser, updateUserProfile } from "../services/authService";
+import { loginUser, registerUser, updateUserProfile, GetAllUsers} from "../services/authService";
 import {
   BreachedPasswordError,
   EmailAlreadyExistsError,
@@ -91,7 +91,7 @@ async function me(req: Request, res: Response) {
   res.render("me", { user });
 }
 async function usersList(req: Request, res: Response) {
-  const users = await userRepository.findAll();
+  const users = await GetAllUsers();
   res.render("admin", { users });
 }
 async function updateProfile(req: Request, res: Response) {

@@ -44,6 +44,10 @@ export async function loginUser(input: LoginInput): Promise<UserData> {
   return user;
 }
 
+export function GetAllUsers() {
+  return userRepository.findAll();
+}
+
 export const updateUserProfile = async (userId: string, displayName: string) => {
   return userRepository.updateProfile(userId, displayName);
 };
