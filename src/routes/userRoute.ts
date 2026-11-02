@@ -18,4 +18,5 @@ router.get("/me", requireLogin, authController.me);
 router.get("/admin", requireLogin, requireRole("admin"), authController.usersList);
 router.get("/profile",  requireLogin, authController.showProfile);
 router.post("/profile",requireLogin,originCheck,csrfSynchronisedProtection, validate(profileSchema, "profile"),authController.updateProfile);
+router.get("/verify-email", authController.verifyEmail);
 export default router;

@@ -8,3 +8,7 @@ export class BreachedPasswordError extends Error {
 export class InvalidCredentialsError extends Error {
   constructor() { super("INVALID_CREDENTIALS"); this.name = "InvalidCredentialsError"; }
 }
+
+export class EmailNotVerifiedError extends Error {
+  constructor() { super("EMAIL_NOT_VERIFIED"); this.name = "EmailNotVerifiedError"; }
+}

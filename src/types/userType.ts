@@ -3,6 +3,7 @@ export interface UserData {
   email: string;
   display_name: string | null;
   password_hash: string;
+  email_verified: boolean;
 }
 export interface UserView {
   id: string;
