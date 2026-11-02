@@ -7,6 +7,7 @@ export const globalLimiter = rateLimit({
   standardHeaders: "draft-7",
   legacyHeaders: false,
 });
+
 export const loginEmailSlowDown = slowDown({
   windowMs: 15 * 60 * 1000,
   delayAfter: 3,                       
@@ -20,6 +21,13 @@ export const loginIpLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 10,
   skipSuccessfulRequests: true,          
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+
+export const registerLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, 
+  limit: 10,                
   standardHeaders: "draft-7",
   legacyHeaders: false,
 });
