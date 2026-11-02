@@ -7,6 +7,7 @@ import { pool } from "./db/pool";
 import { exposeCsrfToken } from "./middleware/csrf";
 import helmet from "helmet";
 import { exposeNonceToken } from "./middleware/csp";
+import {globalLimiter} from "./middleware/rateLimit";
 
 export function createApp() {
   const app = express();
@@ -28,6 +29,7 @@ export function createApp() {
 );
   app.use(express.urlencoded({ extended: false }));
   app.use(express.static("src/public"));
+  app.use(globalLimiter);
   const PgSession = connectPgSimple(session);
 
   if (!process.env.SESSION_SECRET) {

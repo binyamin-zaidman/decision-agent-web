@@ -6,12 +6,13 @@ import { requireLogin } from "../middleware/requireLogin";
 import { csrfSynchronisedProtection } from "../middleware/csrf";
 import { originCheck } from "../middleware/originCheck";
 import { requireRole } from "../middleware/requireRole";
+import { loginEmailSlowDown, loginIpLimiter } from "../middleware/rateLimit";
 
 const router = Router();
 router.get("/register", authController.showRegister);
 router.post("/register",originCheck,csrfSynchronisedProtection,validate(registerSchema, "register"),authController.register);
 router.get("/login", authController.showLogin);
-router.post("/login",originCheck,csrfSynchronisedProtection, validate(loginSchema, "login"), authController.login);
+router.post("/login",originCheck,csrfSynchronisedProtection, validate(loginSchema, "login"),loginEmailSlowDown, loginIpLimiter,authController.login);
 router.post("/logout",originCheck,csrfSynchronisedProtection, authController.logout);
 router.get("/me", requireLogin, authController.me);
 router.get("/admin", requireLogin, requireRole("admin"), authController.usersList);
