@@ -12,6 +12,7 @@ import {
 } from "../types/errors";
 import userRepository from "../repositories/userRepository";
 import verificationService from "../services/verificationService";
+import passwordResetService from "../services/passwordResetService";
 
 async function showRegister(_req: Request, res: Response) {
   res.render("register");
@@ -128,6 +129,36 @@ async function verifyEmail(req: Request, res: Response) {
   }
 }
 
+function showForgotPassword(_req: Request, res: Response) {
+  res.render("forgot-password");
+}
+async function forgotPassword(req: Request, res: Response) {
+  await passwordResetService.requestReset(req.body.email);
+  res.send("אם הכתובת קיימת, שלחנו אליה קישור לאיפוס. בדוק את התיבה.");  // זהה תמיד
+}
+
+function showResetPassword(req: Request, res: Response) {
+  const token = req.query.token;
+  if (typeof token !== "string" || !token) return res.status(400).send("קישור לא תקין");
+  res.render("reset-password", { token });
+}
+async function resetPassword(req: Request, res: Response) {
+  try {
+    const ok = await passwordResetService.resetPassword(req.body.token, req.body.password);
+    if (!ok) return res.status(400).send("הקישור לא תקין או שפג תוקפו. בקש חדש.");
+    res.redirect("/login");
+  } catch (err) {
+    if (err instanceof BreachedPasswordError) {
+      return res.status(400).render("reset-password", {
+        token: req.body.token,                               // שומרים את ה-token
+        errors: ["הסיסמה נמצאה במאגר שנפרץ — בחר אחרת."]
+      });
+    }
+    console.error("reset failed:", err);
+    res.status(500).send("האיפוס נכשל");
+  }
+}
+
 export default {
   showRegister,
   register,
@@ -138,5 +169,9 @@ export default {
   usersList,
   showProfile,
   updateProfile,
-  verifyEmail
+  verifyEmail,
+  showForgotPassword,
+  forgotPassword,
+  showResetPassword,
+  resetPassword
 };
