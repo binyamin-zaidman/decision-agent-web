@@ -1,11 +1,17 @@
 import type { Request, Response } from "express";
-import { loginUser, registerUser, updateUserProfile, GetAllUsers} from "../services/authService";
+import {
+  loginUser,
+  registerUser,
+  updateUserProfile,
+  GetAllUsers
+} from "../services/authService";
 import {
   BreachedPasswordError,
-  EmailAlreadyExistsError,
+  EmailNotVerifiedError,
   InvalidCredentialsError
 } from "../types/errors";
 import userRepository from "../repositories/userRepository";
+import verificationService from "../services/verificationService";
 
 async function showRegister(_req: Request, res: Response) {
   res.render("register");
@@ -14,19 +20,11 @@ async function showRegister(_req: Request, res: Response) {
 async function register(req: Request, res: Response) {
   try {
     await registerUser(req.body);
-    res.send("נרשמת בהצלחה ✅ (בהמשך נוסיף התחברות)");
+    res.send("נרשמת בהצלחה ✅ בדוק את המייל שלך לאימות");
   } catch (err) {
     if (err instanceof BreachedPasswordError) {
       return res.status(400).render("register", {
-        errors: [
-          "הסיסמא שגויה — היא נמצאה במאגר סיסמאות שנפרצו בעבר, אנא בחר סיסמא אחרת."
-        ],
-        values: req.body
-      });
-    }
-    if (err instanceof EmailAlreadyExistsError) {
-      return res.status(400).render("register", {
-        errors: ["האימייל כבר קיים במערכת, אנא בחר אימייל אחר."],
+        errors: ["הסיסמא שגויה — אנא בחר סיסמא אחרת."],
         values: req.body
       });
     }
@@ -37,6 +35,7 @@ async function register(req: Request, res: Response) {
     });
   }
 }
+
 function regenerateSession(req: Request): Promise<void> {
   return new Promise((resolve, reject) =>
     req.session.regenerate((err) => (err ? reject(err) : resolve()))
@@ -60,7 +59,7 @@ async function login(req: Request, res: Response) {
     req.session.userId = user.id;
     await saveSession(req); // ← לכתוב לפני ה-redirect (מניעת race)
 
-    res.redirect("/me");// here we nuvigate to home page after login, you can change it to any page you want
+    res.redirect("/me"); // here we nuvigate to home page after login, you can change it to any page you want
   } catch (err) {
     if (err instanceof InvalidCredentialsError) {
       return res.status(401).render("login", {
@@ -68,13 +67,16 @@ async function login(req: Request, res: Response) {
         values: { email: req.body.email }
       });
     }
-    console.error("login failed:", err);
-    res
-      .status(500)
-      .render("login", {
-        errors: ["ההתחברות נכשלה"],
+    if (err instanceof EmailNotVerifiedError) {
+      return res.status(403).render("login", {
+        errors: ["המייל עדיין לא אומת. בדוק את תיבת המייל שלך."],
         values: { email: req.body.email }
       });
+    }
+    res.status(500).render("login", {
+      errors: ["ההתחברות נכשלה"],
+      values: { email: req.body.email }
+    });
   }
 }
 
@@ -113,7 +115,28 @@ async function showProfile(req: Request, res: Response) {
   const user = await userRepository.findById(req.session.userId!);
   res.render("profile", { user });
 }
+async function verifyEmail(req: Request, res: Response) {
+  const token = req.query.token;
+  if (!token || typeof token !== "string") {
+    return res.status(400).send("קישור לא תקין");
+  }
+  const isValid = await verificationService.verifyToken(token);
+  if (isValid) {
+    res.send("אימות עבר בהצלחה");
+  } else {
+    res.status(400).send("הטוקן אינו תקף או שפג תוקפו");
+  }
+}
 
-
-
-export default { showRegister, register, showLogin, login, logout, me, usersList, showProfile, updateProfile };
+export default {
+  showRegister,
+  register,
+  showLogin,
+  login,
+  logout,
+  me,
+  usersList,
+  showProfile,
+  updateProfile,
+  verifyEmail
+};

@@ -2,28 +2,40 @@ import { randomBytes } from "node:crypto";
 import userRepository from "../repositories/userRepository";
 import {
   BreachedPasswordError,
+  EmailAlreadyExistsError,
+  EmailNotVerifiedError,
   InvalidCredentialsError
 } from "../types/errors";
 import { LoginInput, RegisterInput, UserData } from "../types/userType";
 import breachService from "./breachService";
 import passwordService from "./passwordService";
+import verificationService from "./verificationService";
+import mailer from "./mailer";
 
 
-export async function registerUser(input: RegisterInput): Promise<UserData> {
+export async function registerUser(input: RegisterInput): Promise<void> {
   const normalizedEmail = input.email.trim().toLowerCase();
   if (await breachService.isPasswordBreached(input.password)) {
     throw new BreachedPasswordError();
   }
   const hashedPassword = await passwordService.hashPassword(input.password);
 
-  const result = await userRepository.createUser({
+  try{const user = await userRepository.createUser({
     email: normalizedEmail,
     password_hash: hashedPassword,
     display_name: input.display_name
   });
-
-  return result;
+  await verificationService.sendVerificationEmail(user);  
+ }catch(err){
+ if (err instanceof EmailAlreadyExistsError) {
+      await mailer.sendMail({ to: normalizedEmail, subject: "חשבון קיים",
+        body: "כבר קיים חשבון עם המייל הזה. אם זה אתה — התחבר." });          // קיים → לא מסגירים
+      return;                                                               // תגובה ניטרלית
+    }
+    throw err; 
 }
+}
+
 const dummyHashPromise = passwordService.hashPassword(
   randomBytes(32).toString("hex")
 );
@@ -39,9 +51,13 @@ export async function loginUser(input: LoginInput): Promise<UserData> {
   );
 
   if (!user || !isMatch) {
-    throw new InvalidCredentialsError();
-  }
-  return user;
+  throw new InvalidCredentialsError();
+}
+
+if (!user.email_verified) {         
+  throw new EmailNotVerifiedError();
+}
+return user;
 }
 
 export function GetAllUsers() {

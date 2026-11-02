@@ -55,10 +55,18 @@ async function updateProfile(
   return result.rows[0] as UserView;
 }
 
+async function markEmailVerified(userId: string): Promise<void> {
+  await pool.query(
+    "UPDATE users SET email_verified = true WHERE id = $1",
+    [userId]
+  );
+}
+
 export default {
   createUser,
   findByEmail,
   findById,
   findAll,
-  updateProfile
+  updateProfile,
+  markEmailVerified
 };
