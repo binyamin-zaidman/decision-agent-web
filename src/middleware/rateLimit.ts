@@ -32,3 +32,10 @@ export const registerLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+export const forgotPasswordLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+});
+

@@ -61,6 +61,12 @@ async function markEmailVerified(userId: string): Promise<void> {
     [userId]
   );
 }
+async function updatePassword(userId: string, passwordHash: string): Promise<void> {
+  await pool.query(
+    "UPDATE users SET password_hash = $1 WHERE id = $2",
+    [passwordHash, userId]
+  );
+}
 
 export default {
   createUser,
@@ -68,5 +74,6 @@ export default {
   findById,
   findAll,
   updateProfile,
-  markEmailVerified
+  markEmailVerified,
+  updatePassword,
 };

@@ -1,12 +1,12 @@
 import { Router } from "express";
 import authController from "../controllers/authController";
 import { validate } from "../middleware/validate";
-import { loginSchema, registerSchema, profileSchema } from "../validation/authSchema";
+import { loginSchema, registerSchema, profileSchema, forgotPasswordSchema, resetPasswordSchema } from "../validation/authSchema";
 import { requireLogin } from "../middleware/requireLogin";
 import { csrfSynchronisedProtection } from "../middleware/csrf";
 import { originCheck } from "../middleware/originCheck";
 import { requireRole } from "../middleware/requireRole";
-import { loginEmailSlowDown, loginIpLimiter, registerLimiter } from "../middleware/rateLimit";
+import { forgotPasswordLimiter, loginEmailSlowDown, loginIpLimiter, registerLimiter } from "../middleware/rateLimit";
 
 const router = Router();
 router.get("/register", authController.showRegister);
@@ -19,4 +19,9 @@ router.get("/admin", requireLogin, requireRole("admin"), authController.usersLis
 router.get("/profile",  requireLogin, authController.showProfile);
 router.post("/profile",requireLogin,originCheck,csrfSynchronisedProtection, validate(profileSchema, "profile"),authController.updateProfile);
 router.get("/verify-email", authController.verifyEmail);
+router.get("/forgot-password", authController.showForgotPassword);
+router.post("/forgot-password", originCheck, csrfSynchronisedProtection,validate(forgotPasswordSchema, "forgot-password"), forgotPasswordLimiter, authController.forgotPassword);
+router.get("/reset-password", authController.showResetPassword);
+router.post("/reset-password", originCheck, csrfSynchronisedProtection,validate(resetPasswordSchema, "reset-password"), authController.resetPassword);
+
 export default router;
