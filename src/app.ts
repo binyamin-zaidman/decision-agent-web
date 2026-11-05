@@ -2,6 +2,7 @@ import express from "express";
 import session from "express-session";
 import nunjucks from "nunjucks";
 import userRoute from "./routes/userRoute";
+import decisionRoute from "./routes/decisionRoute";
 import connectPgSimple from "connect-pg-simple";
 import { pool } from "./db/pool";
 import { exposeCsrfToken } from "./middleware/csrf";
@@ -56,6 +57,6 @@ export function createApp() {
     })
   );
 
-  app.use("/", exposeCsrfToken, userRoute);
+  app.use("/", exposeCsrfToken, userRoute, decisionRoute);
   return app;
 }

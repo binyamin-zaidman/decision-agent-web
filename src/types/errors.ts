@@ -12,3 +12,8 @@ export class InvalidCredentialsError extends Error {
 export class EmailNotVerifiedError extends Error {
   constructor() { super("EMAIL_NOT_VERIFIED"); this.name = "EmailNotVerifiedError"; }
 }
+
+export class DecisionParseError extends Error{
+    constructor() { super("DECISION_NOT_PARSE"); this.name = "DecisionParseError"; }
+
+}

@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>ההחלטות שלי — Decision Agent</title>
+</head>
+<body>
+  <h1>ההחלטות שלי</h1>
+  <p><a href="/decisions/new">+ החלטה חדשה</a></p>
+  {% if decisions.length %}
+  <ul>
+    {% for d in decisions %}
+    <li>
+      <a href="/decisions/{{ d.id }}">{{ d.prompt }}</a>
+      <small>{{ d.created_at }}</small>
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p>עדיין אין החלטות.</p>
+  {% endif %}
+</body>
+</html>

@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>החלטה חדשה — Decision Agent</title>
+</head>
+<body>
+  <h1>החלטה חדשה</h1>
+  {% if errors %}
+<ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+{% endif %}
+  <form method="POST" action="/decisions">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <textarea name="prompt" required></textarea>
+    <button type="submit">הצג החלטה</button>
+  </form>
+</body>
+</html>
