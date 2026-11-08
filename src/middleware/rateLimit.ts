@@ -44,5 +44,6 @@ export const decisionLimiter = rateLimit({
   limit: 20,                
   standardHeaders: "draft-7",
   legacyHeaders: false,
+  keyGenerator: (req) => req.session.userId ?? req.ip ?? "anon",
 });
 
