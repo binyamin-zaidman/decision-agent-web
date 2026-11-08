@@ -142,6 +142,7 @@ function showResetPassword(req: Request, res: Response) {
   if (typeof token !== "string" || !token) return res.status(400).send("קישור לא תקין");
   res.render("reset-password", { token });
 }
+
 async function resetPassword(req: Request, res: Response) {
   try {
     const ok = await passwordResetService.resetPassword(req.body.token, req.body.password);

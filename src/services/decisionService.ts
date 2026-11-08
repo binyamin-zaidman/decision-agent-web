@@ -1,0 +1,40 @@
+import Anthropic from "@anthropic-ai/sdk";
+import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
+import { DecisionResult, decisionSchema } from "../validation/decisionSchema";
+import { DecisionParseError } from "../types/errors";
+import decisionRepository from "../repositories/decisionRepository";
+
+const client = new Anthropic();
+const SYSTEM_PROMPT =
+"You are a personal decision advisor. Analyze the decision in a structured way: Reframe what is really important, present options (including those not mentioned — bargain, wait, use, give up),weigh pros/cons and risks, and make one clear recommendation with a brief rationale.Don’t make up numbers; if information is missing — say so. Answer in Hebrew and fill in all the fields.";
+
+const MODEL = "claude-opus-5-5";
+async function getDecision(prompt: string): Promise<DecisionResult> {
+  const res = await client.messages.parse({
+    model: MODEL,
+    max_tokens: 16000,
+    system: SYSTEM_PROMPT,
+    messages: [{ role: "user", content: prompt }],
+    output_config: { format: zodOutputFormat(decisionSchema) }
+  });
+  if (!res.parsed_output) throw new DecisionParseError();
+  return res.parsed_output;
+}
+
+
+async function createDecision(userId: string, prompt: string) {
+    const result = await getDecision(prompt);
+    return decisionRepository.create(userId, prompt, result, MODEL);
+}
+
+
+async function getDecisions(userId: string) {
+    const result = await decisionRepository.findByUser(userId);
+    return result;
+}
+
+async function getDecisionById(userId: string, id: string) {
+    return decisionRepository.findByIdForUser(id, userId);
+}
+
+export default { getDecision, createDecision, getDecisions, getDecisionById };
