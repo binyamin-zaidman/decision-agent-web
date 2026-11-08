@@ -1,4 +1,4 @@
-import rateLimit from "express-rate-limit";
+import rateLimit, { ipKeyGenerator } from "express-rate-limit";
 import { slowDown } from "express-slow-down";
 
 export const globalLimiter = rateLimit({
@@ -44,6 +44,6 @@ export const decisionLimiter = rateLimit({
   limit: 20,                
   standardHeaders: "draft-7",
   legacyHeaders: false,
-  keyGenerator: (req) => req.session.userId ?? req.ip ?? "anon",
+  keyGenerator: (req) => req.session.userId ?? (req.ip ? ipKeyGenerator(req.ip) : "anon"),
 });
 

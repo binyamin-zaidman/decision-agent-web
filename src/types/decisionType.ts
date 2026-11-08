@@ -2,6 +2,7 @@ import { DecisionResult } from "../validation/decisionSchema";
 
 export interface DecisionRow {
   id: string;
+  user_id: string;
   prompt: string;
   result: DecisionResult;
   model: string;
