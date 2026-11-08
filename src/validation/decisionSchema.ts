@@ -16,4 +16,12 @@ export const decisionInputSchema = z.object({
   prompt: z.string().trim().min(1).max(2000),
 });
 
+export const shareInputSchema = z.object({
+email: z.string().trim().toLowerCase().pipe(z.email("invalid email").max(255)),
+});
+
+export const acceptInviteSchema = z.object({
+  token: z.string().min(1).max(512),
+});
+
 export type DecisionResult=z.infer<typeof decisionSchema>

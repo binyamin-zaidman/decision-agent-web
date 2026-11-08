@@ -15,5 +15,7 @@ export class EmailNotVerifiedError extends Error {
 
 export class DecisionParseError extends Error{
     constructor() { super("DECISION_NOT_PARSE"); this.name = "DecisionParseError"; }
-
+}
+export class NotFoundError extends Error{
+    constructor() { super("NOT_FOUND"); this.name = "NotFoundError"; }
 }

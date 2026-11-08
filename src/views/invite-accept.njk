@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>קבלת שיתוף — Decision Agent</title>
+</head>
+<body>
+  <h1>קבלת שיתוף החלטה</h1>
+  {% if errors %}
+  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="POST" action="">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <input type="hidden" name="token" value="{{ token or values.token }}">
+    <p>האם לקבל את שיתוף ההחלטה?</p>
+    <button type="submit">קבל</button>
+  </form>
+</body>
+</html>

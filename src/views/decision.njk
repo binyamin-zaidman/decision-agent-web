@@ -31,5 +31,8 @@
 
   <h2>סיכונים</h2>
   <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
+{% if canShare %}
+<p><a href="/decisions/{{ decision.id }}/share">שתף החלטה</a></p>
+{% endif %}
 </body>
 </html>

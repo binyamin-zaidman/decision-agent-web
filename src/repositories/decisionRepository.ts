@@ -10,11 +10,30 @@ async function create(userId: string, prompt: string, result:DecisionResult, mod
     return QueryResult.rows[0];
 }
 
-async function findByIdForUser(id: string,userId: string): Promise<DecisionRow | null> {
+async function findOwnedById(id: string, ownerId: string): Promise<DecisionRow | null> {
   const result = await pool.query(
-    "SELECT * FROM decisions WHERE id = $1 AND user_id = $2",
-    [id, userId]
-  );
+    "select * from decisions where id = $1 and user_id = $2",
+    [id, ownerId]
+  )
+  return result.rows[0] ?? null;
+}
+
+async function findByIdForUser(id: string, userId: string): Promise<DecisionRow | null> {
+ const result = await pool.query(
+  `SELECT d.*
+   FROM decisions d
+   WHERE d.id = $1
+     AND (
+       d.user_id = $2
+       OR EXISTS (
+         SELECT 1
+         FROM decision_shares s
+         WHERE s.decision_id = d.id
+           AND s.shared_with = $2
+       )
+     )`,
+  [id, userId]
+);
   return result.rows[0] ?? null;
 }
 
@@ -27,4 +46,12 @@ async function findByUser(userId: string): Promise<DecisionRow[]> {
   return result.rows;
 }
 
-export default {findByIdForUser, findByUser, create}
+async function createShare(decisionId: string, sharedWith: string) {
+  await pool.query(
+    "INSERT INTO decision_shares (decision_id, shared_with) VALUES ($1, $2) ON CONFLICT DO NOTHING",
+    [decisionId, sharedWith]
+  );
+}
+
+
+export default {findByIdForUser, findByUser, create, createShare, findOwnedById}

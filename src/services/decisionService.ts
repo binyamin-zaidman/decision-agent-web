@@ -1,8 +1,10 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import { DecisionResult, decisionSchema } from "../validation/decisionSchema";
-import { DecisionParseError } from "../types/errors";
+import { DecisionParseError, NotFoundError } from "../types/errors";
 import decisionRepository from "../repositories/decisionRepository";
+import userRepository from "../repositories/userRepository";
+import * as decisionInviteService from "./decisionInviteService";
 
 const client = new Anthropic();
 const SYSTEM_PROMPT =
@@ -37,4 +39,27 @@ async function getDecisionById(userId: string, id: string) {
     return decisionRepository.findByIdForUser(id, userId);
 }
 
-export default { getDecision, createDecision, getDecisions, getDecisionById };
+async function getOwnedDecisionById(userId: string, id: string) {
+  return decisionRepository.findOwnedById(id, userId);
+}
+
+async function shareDecision(ownerId: string, decisionId: string, email: string) {
+  const decision = await decisionRepository.findOwnedById(decisionId, ownerId);
+  if (!decision) throw new NotFoundError();
+
+  const target = await userRepository.findByEmail(email);
+
+  if (!target) {
+    await decisionInviteService.createInvite(decisionId, email);
+    return;
+  }
+  if (target.id === ownerId) return;
+
+  await decisionRepository.createShare(decisionId, target.id);
+}
+
+async function acceptInvite(token: string, userId: string) {
+  const decisionId = await decisionInviteService.acceptInvite(token, userId)
+}
+
+export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision, acceptInvite };
