@@ -31,7 +31,7 @@
 
   <h2>סיכונים</h2>
   <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
-<a href="/decisions/{{ decision.id }}/pdf">הורד PDF</a>.
+<a href="/decisions/{{ decision.id }}/pdf">הורד PDF</a>
 {% if canShare %}
 <p><a href="/decisions/{{ decision.id }}/share">שתף החלטה</a></p>
 {% endif %}
