@@ -58,8 +58,5 @@ async function shareDecision(ownerId: string, decisionId: string, email: string)
   await decisionRepository.createShare(decisionId, target.id);
 }
 
-async function acceptInvite(token: string, userId: string) {
-  const decisionId = await decisionInviteService.acceptInvite(token, userId)
-}
 
-export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision, acceptInvite };
+export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision };
