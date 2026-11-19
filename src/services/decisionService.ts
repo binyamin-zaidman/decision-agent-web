@@ -5,19 +5,22 @@ import { DecisionParseError, NotFoundError } from "../types/errors";
 import decisionRepository from "../repositories/decisionRepository";
 import userRepository from "../repositories/userRepository";
 import * as decisionInviteService from "./decisionInviteService";
+import budgetService from "./budgetService";
+import { BudgetInput } from "../types/budgetType";
 
 const client = new Anthropic();
 const SYSTEM_PROMPT =
 "You are a personal decision advisor. Analyze the decision in a structured way: Reframe what is really important, present options (including those not mentioned — bargain, wait, use, give up),weigh pros/cons and risks, and make one clear recommendation with a brief rationale.Don’t make up numbers; if information is missing — say so. Answer in Hebrew and fill in all the fields.";
 
 const MODEL = "claude-opus-5-5";
-async function getDecision(prompt: string): Promise<DecisionResult> {
+async function getDecision(prompt: string, budget: BudgetInput): Promise<DecisionResult> {
+  const budgetContext = await budgetService.buildBudgetContext(budget);
   const res = await client.messages.parse({
     model: MODEL,
     max_tokens: 16000,
     system: SYSTEM_PROMPT,
-    messages: [{ role: "user", content: prompt }],
-    output_config: { format: zodOutputFormat(decisionSchema) }
+    messages: [{ role: "user", content: `${prompt}\n\n---\nהקשר פיננסי: ${budgetContext}` }],
+    output_config: { format: zodOutputFormat(decisionSchema) },
   });
   if (!res.parsed_output) throw new DecisionParseError();
   return res.parsed_output;
@@ -25,8 +28,9 @@ async function getDecision(prompt: string): Promise<DecisionResult> {
 
 
 async function createDecision(userId: string, prompt: string) {
-    const result = await getDecision(prompt);
-    return decisionRepository.create(userId, prompt, result, MODEL);
+  const budget = await budgetService.getBudget(userId);
+  const result = await getDecision(prompt, budget);
+  return decisionRepository.create(userId, prompt, result, MODEL);
 }
 
 
