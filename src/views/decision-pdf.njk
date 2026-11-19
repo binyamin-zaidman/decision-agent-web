@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>החלטה — Decision Agent</title>
+</head>
+<body>
+
+  <h1>השאלה</h1>
+  <p>{{ decision.prompt }}</p>
+
+  <h2>מסגור מחדש</h2>
+  <p>{{ decision.result.reframe }}</p>
+
+  <h2>אפשרויות</h2>
+  {% for opt in decision.result.options %}
+  <h3>{{ opt.name }}</h3>
+  <strong>יתרונות</strong>
+  <ul>{% for p in opt.pros %}<li>{{ p }}</li>{% endfor %}</ul>
+  <strong>חסרונות</strong>
+  <ul>{% for c in opt.cons %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% endfor %}
+
+  <h2>המלצה</h2>
+  <p>{{ decision.result.recommendation }}</p>
+
+  <h2>נימוק</h2>
+  <p>{{ decision.result.reasoning }}</p>
+
+  <h2>סיכונים</h2>
+  <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
+    <a href="/decisions/{{ decision.id }}/pdf">הורד PDF</a>.
+</body>
+</html>
