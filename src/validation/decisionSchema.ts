@@ -24,4 +24,14 @@ export const acceptInviteSchema = z.object({
   token: z.string().min(1).max(512),
 });
 
+export const remindSchema = z.object({
+  remindAt: z.coerce.date().refine((d) => {
+  const now = new Date();
+  const max = new Date();
+  max.setFullYear(now.getFullYear() + 2);   // עד שנתיים קדימה
+  return d > now && d < max;
+}, { message: "תאריך חייב להיות בעתיד, עד שנתיים" })
+});
+
+
 export type DecisionResult=z.infer<typeof decisionSchema>

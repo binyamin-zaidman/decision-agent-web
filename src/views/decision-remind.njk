@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <link rel="stylesheet" href="/style.css">
+  <title>צור תזכורת </title>
+</head>
+<body>
+  <h1>יצירת תזכורת</h1>
+  {% if errors %}
+  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  {% endif %}
+  <form method="POST" action="">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label for="remindAt">צור תזכורת</label>
+    <input id="remindAt" type="date" name="remindAt" value="{{ values.remindAt or '' }}" required>
+    <button type="submit">צור תזכורת</button>
+  </form>
+</body>
+</html>

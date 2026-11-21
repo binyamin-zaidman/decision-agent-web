@@ -7,6 +7,7 @@ import userRepository from "../repositories/userRepository";
 import * as decisionInviteService from "./decisionInviteService";
 import budgetService from "./budgetService";
 import { BudgetInput } from "../types/budgetType";
+import reminderRepository from "../repositories/reminderRepository";
 
 const client = new Anthropic();
 const SYSTEM_PROMPT =
@@ -62,5 +63,11 @@ async function shareDecision(ownerId: string, decisionId: string, email: string)
   await decisionRepository.createShare(decisionId, target.id);
 }
 
+async function createReminder(userId:string, decisionId:string, remindAt:Date){
+  const decision = await decisionRepository.findByIdForUser(decisionId, userId);
+  if (!decision) throw new NotFoundError();
+  await reminderRepository.create(decisionId, userId,remindAt);
+};
 
-export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision };
+
+export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision, createReminder };

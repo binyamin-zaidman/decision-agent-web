@@ -4,9 +4,9 @@ import { csrfSynchronisedProtection } from "../middleware/csrf";
 import { originCheck } from "../middleware/originCheck";
 import decisionController from "../controllers/decisionController";
 import { validate } from "../middleware/validate";
-import { acceptInviteSchema, decisionInputSchema, shareInputSchema } from "../validation/decisionSchema";
+import { acceptInviteSchema, decisionInputSchema, shareInputSchema, remindSchema } from "../validation/decisionSchema";
 import  {budgetInputSchema}  from "../validation/budgetSchema";
-import { decisionLimiter } from "../middleware/rateLimit";
+import { decisionLimiter, reminderLimiter } from "../middleware/rateLimit";
 import budgetController from "../controllers/budgetController";
 
 const router = Router();
@@ -23,6 +23,10 @@ router.post('/invites/accept', requireLogin,originCheck, csrfSynchronisedProtect
 router.get('/budget', requireLogin, budgetController.getBudget)
 router.post('/budget', requireLogin, originCheck, csrfSynchronisedProtection,validate(budgetInputSchema,"budget"), budgetController.saveBudget)
 
-
 router.get('/decisions/:id/pdf', requireLogin, decisionController.exportPdf)
+
+router.get('/decisions/:id/remind', requireLogin, decisionController.getReminder)
+router.post('/decisions/:id/remind', requireLogin, originCheck, csrfSynchronisedProtection, validate(remindSchema,"decision-remind"), reminderLimiter,decisionController.createReminder)
+
+
 export default router;

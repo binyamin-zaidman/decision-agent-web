@@ -134,6 +134,37 @@ async function exportPdf(req: Request, res: Response) {
   }
 }
 
+async function createReminder(req: Request, res: Response) {
+  try {
+    const userId = req.session.userId!;
+    const decisionId = req.params.id;
+    const remindAt = req.body.remindAt;
+    if (typeof decisionId !== "string")
+      return res.status(404).send("החלטה לא נמצאה");
+    if (z.uuid().safeParse(decisionId).success === false)
+      return res.status(404).send("החלטה לא נמצאה");
+
+    await decisionService.createReminder(userId, decisionId, remindAt);
+    res.redirect("/decisions/" + decisionId);
+  } catch (err) {
+    if (err instanceof NotFoundError)
+      return res.status(404).send("החלטה לא נמצאה");
+    throw err;
+  }
+}
+
+async function getReminder(req: Request, res: Response) {
+   const userId = req.session.userId!;
+  const decisionId = req.params.id;
+  if (typeof decisionId !== "string" || !z.uuid().safeParse(decisionId).success)
+    return res.status(404).send("החלטה לא נמצאה");
+  const decision = await decisionService.getDecisionById(userId, decisionId); 
+  if (!decision) return res.status(404).send("החלטה לא נמצאה");
+  res.render("decision-remind", {  decisionId, values: {}  });
+}
+
+
+
 export default {
   createDecision,
   getDecisions,
@@ -143,5 +174,7 @@ export default {
   shareDecision,
   acceptInvite,
   showAcceptInvite,
-  exportPdf
+  exportPdf,
+  createReminder,
+  getReminder
 };
