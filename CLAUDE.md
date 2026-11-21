@@ -70,6 +70,8 @@ Tables: `users` (id uuid, email UNIQUE, password_hash, display_name, role, creat
 ## Known debt
 
 - **User enumeration on registration:** `400` (email exists) vs `200` (new) reveals who has an account. Timing is closed; the *response* is not. Proper fix = identical response + truth conveyed via email → **Phase 5**.
+- **Email delivery is the console stub (Phase 8).** `mailer.sendMail` only `console.log`s — reminders, reset and verification mails never actually leave. Real SMTP / transactional provider (SPF/DKIM/DMARC, secrets, STARTTLS) deferred.
+- **`claimDue` is single-worker-safe only (Phase 8).** The atomic `sent_at IS NULL` guard on the `UPDATE` prevents double-send within one process; running multiple app instances would need `FOR UPDATE SKIP LOCKED` in the batch subquery.
 
 ---
 
@@ -85,4 +87,4 @@ Tables: `users` (id uuid, email UNIQUE, password_hash, display_name, role, creat
 
 ## Roadmap
 
-0 ✅ setup · 1 ✅ registration · 2 ✅ sessions/login · 3 ✅ CSRF + CSP + XSS · 4 ✅ RBAC / IDOR · **5 hardening (rate-limit, password reset, email verification)** · 6 Claude API + decision history · 7 shared decisions + invites · 8 email reminders · 9 budget + PDF · 10 design / HTTPS / production
+0 ✅ setup · 1 ✅ registration · 2 ✅ sessions/login · 3 ✅ CSRF + CSP + XSS · 4 ✅ RBAC / IDOR · 5 ✅ hardening (rate-limit, password reset, email verification) · 6 ✅ Claude API + decision history · 7 ✅ shared decisions + invites · 8 ✅ email reminders · 9 ✅ budget + PDF · **10 design / HTTPS / production**
