@@ -60,7 +60,7 @@ if (!user.email_verified) {
 return user;
 }
 
-export function GetAllUsers() {
+export function getAllUsers() {
   return userRepository.findAll();
 }
 

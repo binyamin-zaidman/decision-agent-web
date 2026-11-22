@@ -27,7 +27,7 @@ async function getDecisions(req: Request, res: Response) {
   res.render("decisions", { decisions });
 }
 
-async function show(req: Request, res: Response) {
+async function showDecision(req: Request, res: Response) {
   try {
     const userId = req.session.userId!;
     const id = req.params.id;
@@ -153,7 +153,7 @@ async function createReminder(req: Request, res: Response) {
   }
 }
 
-async function getReminder(req: Request, res: Response) {
+async function showReminderForm(req: Request, res: Response) {
    const userId = req.session.userId!;
   const decisionId = req.params.id;
   if (typeof decisionId !== "string" || !z.uuid().safeParse(decisionId).success)
@@ -168,7 +168,7 @@ async function getReminder(req: Request, res: Response) {
 export default {
   createDecision,
   getDecisions,
-  show,
+  showDecision,
   showNew,
   showShare,
   shareDecision,
@@ -176,5 +176,5 @@ export default {
   showAcceptInvite,
   exportPdf,
   createReminder,
-  getReminder
+  showReminderForm
 };

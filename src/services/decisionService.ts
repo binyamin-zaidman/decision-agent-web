@@ -14,7 +14,7 @@ const SYSTEM_PROMPT =
 "You are a personal decision advisor. Analyze the decision in a structured way: Reframe what is really important, present options (including those not mentioned — bargain, wait, use, give up),weigh pros/cons and risks, and make one clear recommendation with a brief rationale.Don’t make up numbers; if information is missing — say so. Answer in Hebrew and fill in all the fields.";
 
 const MODEL = "claude-opus-5-5";
-async function getDecision(prompt: string, budget: BudgetInput): Promise<DecisionResult> {
+async function generateDecision(prompt: string, budget: BudgetInput): Promise<DecisionResult> {
   const budgetContext = await budgetService.buildBudgetContext(budget);
   const res = await client.messages.parse({
     model: MODEL,
@@ -30,7 +30,7 @@ async function getDecision(prompt: string, budget: BudgetInput): Promise<Decisio
 
 async function createDecision(userId: string, prompt: string) {
   const budget = await budgetService.getBudget(userId);
-  const result = await getDecision(prompt, budget);
+  const result = await generateDecision(prompt, budget);
   return decisionRepository.create(userId, prompt, result, MODEL);
 }
 
@@ -70,4 +70,4 @@ async function createReminder(userId:string, decisionId:string, remindAt:Date){
 };
 
 
-export default { getDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision, createReminder };
+export default { generateDecision, createDecision, getDecisions, getDecisionById, getOwnedDecisionById, shareDecision, createReminder };

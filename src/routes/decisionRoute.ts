@@ -13,7 +13,7 @@ const router = Router();
 router.get('/decisions', requireLogin, decisionController.getDecisions)
 router.get('/decisions/new', requireLogin, decisionController.showNew)
 router.post('/decisions', requireLogin, originCheck, csrfSynchronisedProtection, validate(decisionInputSchema,"decision-new"), decisionLimiter, decisionController.createDecision)
-router.get('/decisions/:id', requireLogin, decisionController.show)
+router.get('/decisions/:id', requireLogin, decisionController.showDecision)
 router.get('/decisions/:id/share', requireLogin, decisionController.showShare)
 router.post('/decisions/:id/share', requireLogin, originCheck, csrfSynchronisedProtection,validate(shareInputSchema,"decision-share"), decisionController.shareDecision)
 
@@ -25,7 +25,7 @@ router.post('/budget', requireLogin, originCheck, csrfSynchronisedProtection,val
 
 router.get('/decisions/:id/pdf', requireLogin, decisionController.exportPdf)
 
-router.get('/decisions/:id/remind', requireLogin, decisionController.getReminder)
+router.get('/decisions/:id/remind', requireLogin, decisionController.showReminderForm)
 router.post('/decisions/:id/remind', requireLogin, originCheck, csrfSynchronisedProtection, validate(remindSchema,"decision-remind"), reminderLimiter,decisionController.createReminder)
 
 

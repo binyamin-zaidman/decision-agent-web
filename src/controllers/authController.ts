@@ -3,7 +3,7 @@ import {
   loginUser,
   registerUser,
   updateUserProfile,
-  GetAllUsers
+  getAllUsers
 } from "../services/authService";
 import {
   BreachedPasswordError,
@@ -93,7 +93,7 @@ async function me(req: Request, res: Response) {
   res.render("me", { user });
 }
 async function usersList(req: Request, res: Response) {
-  const users = await GetAllUsers();
+  const users = await getAllUsers();
   res.render("admin", { users });
 }
 async function updateProfile(req: Request, res: Response) {

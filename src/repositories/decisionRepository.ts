@@ -3,11 +3,11 @@ import { DecisionRow } from "../types/decisionType";
 import { DecisionResult } from "../validation/decisionSchema";
 
 async function create(userId: string, prompt: string, result:DecisionResult, model: string): Promise<DecisionRow> {
-    const QueryResult = await pool.query(
+    const queryResult = await pool.query(
         "INSERT INTO decisions (user_id, prompt, result, model) VALUES ($1, $2, $3, $4) RETURNING *",
         [userId, prompt, result,model]
     );
-    return QueryResult.rows[0];
+    return queryResult.rows[0];
 }
 
 async function findOwnedById(id: string, ownerId: string): Promise<DecisionRow | null> {
