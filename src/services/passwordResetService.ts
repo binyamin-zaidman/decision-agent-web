@@ -4,6 +4,7 @@ import { BreachedPasswordError } from "../types/errors";
 import { generateToken, hashToken } from "../utils/token";
 import breachService from "./breachService";
 import mailer from "./mailer";
+import { emails } from "../i18n/emails";
 import sessionRepository from "../repositories/sessionRepository";
 import passwordService from "./passwordService";
 
@@ -17,7 +18,7 @@ async function requestReset(email: string): Promise<void> {
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);                              
   await passwordResetTokenRepository.createPasswordResetToken(user.id, tokenHash, expiresAt); 
   const link = `${process.env.APP_ORIGIN}/reset-password?token=${token}`;             
-  await mailer.sendMail({ to: user.email, subject: "איפוס סיסמה", body: `לאיפוס: ${link}` });  
+  await mailer.sendMail({ to: user.email, ...emails.passwordReset(link) });
 }
 
 async function resetPassword(rawToken: string, newPassword: string): Promise<boolean> {

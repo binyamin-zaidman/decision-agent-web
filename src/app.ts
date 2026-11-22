@@ -1,6 +1,7 @@
 import express from "express";
 import session from "express-session";
 import nunjucks from "nunjucks";
+import { t } from "./i18n/he";
 import userRoute from "./routes/userRoute";
 import decisionRoute from "./routes/decisionRoute";
 import connectPgSimple from "connect-pg-simple";
@@ -12,7 +13,8 @@ import {globalLimiter} from "./middleware/rateLimit";
 
 export function createApp() {
   const app = express();
-  nunjucks.configure("src/views", { autoescape: true, express: app });
+  const env = nunjucks.configure("src/views", { autoescape: true, express: app, noCache: process.env.NODE_ENV !== "production",  });
+  env.addGlobal("t", t);
   app.set("view engine", "njk");
   app.use(exposeNonceToken);
   app.use(

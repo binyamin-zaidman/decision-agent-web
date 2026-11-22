@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="/style.css">
-  <title>שיתוף החלטה — Decision Agent</title>
+  <title>{{ t("SHARE_TITLE") }} — Decision Agent</title>
 </head>
 <body>
-  <p><a href="/decisions">חזרה להחלטה</a></p>
-  <h1>שיתוף החלטה</h1>
+  <p><a href="/decisions">{{ t("ACTION_BACK_TO_DECISION") }}</a></p>
+  <h1>{{ t("SHARE_TITLE") }}</h1>
   {% if errors %}
-  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
   {% endif %}
   <form method="POST" action="">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-    <label for="email">כתובת אימייל</label>
+    <label for="email">{{ t("FIELD_EMAIL") }}</label>
     <input id="email" type="email" name="email" value="{{ values.email or '' }}" maxlength="255" required>
-    <button type="submit">שתף</button>
+    <button type="submit">{{ t("ACTION_SHARE") }}</button>
   </form>
 </body>
 </html>

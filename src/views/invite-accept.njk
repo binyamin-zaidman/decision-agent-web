@@ -3,18 +3,18 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="/style.css">
-  <title>קבלת שיתוף — Decision Agent</title>
+  <title>{{ t("INVITE_TITLE") }} — Decision Agent</title>
 </head>
 <body>
-  <h1>קבלת שיתוף החלטה</h1>
+  <h1>{{ t("INVITE_TITLE") }}</h1>
   {% if errors %}
-  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
   {% endif %}
   <form method="POST" action="">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     <input type="hidden" name="token" value="{{ token or values.token }}">
-    <p>האם לקבל את שיתוף ההחלטה?</p>
-    <button type="submit">קבל</button>
+    <p>{{ t("INVITE_CONFIRM") }}</p>
+    <button type="submit">{{ t("ACTION_ACCEPT") }}</button>
   </form>
 </body>
 </html>

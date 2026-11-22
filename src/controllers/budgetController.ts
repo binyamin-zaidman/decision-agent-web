@@ -4,12 +4,12 @@ import budgetService from "../services/budgetService";
 
 async function getBudget(req: Request, res: Response) {
   const userId = req.session.userId!;
-  const b = await budgetService.getBudget(userId);
+  const budget = await budgetService.getBudget(userId);
   res.render("budget", {
     values: {
-      monthly_income: b.monthly_income / 100,
-      monthly_expenses: b.monthly_expenses / 100,
-      current_savings: b.current_savings / 100,
+      monthly_income: budget.monthly_income / 100,
+      monthly_expenses: budget.monthly_expenses / 100,
+      current_savings: budget.current_savings / 100,
     },
   });
 }
