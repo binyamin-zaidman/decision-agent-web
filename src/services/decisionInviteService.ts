@@ -4,6 +4,7 @@ import userRepository from "../repositories/userRepository";
 import { NotFoundError } from "../types/errors";
 import { generateToken, hashToken } from "../utils/token";
 import mailer from "./mailer";
+import { emails } from "../i18n/emails";
 const TTL = 24 * 60 * 60 * 1000; // 24 שעות
 
 // decisionInviteService.ts
@@ -12,7 +13,7 @@ async function createInvite(decisionId: string, invitedEmail: string): Promise<v
   const expiresAt = new Date(Date.now() + TTL);
   await decisionInviteRepository.create(decisionId, invitedEmail, tokenHash, expiresAt);
   const link = `${process.env.APP_ORIGIN}/invites/accept?token=${token}`;
-  await mailer.sendMail({ to: invitedEmail, subject: "שותפה איתך החלטה", body: `לחץ על הקישור כדי להצטרף להחלטה: ${link}` });
+  await mailer.sendMail({ to: invitedEmail, ...emails.decisionShared(link) });
 }
 
 async function acceptInvite(rawToken: string, userId: string): Promise<string> {

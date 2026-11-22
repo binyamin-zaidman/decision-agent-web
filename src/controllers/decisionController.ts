@@ -17,7 +17,7 @@ async function createDecision(req: Request, res: Response) {
     console.error("create decision failed:", err);
     res
       .status(500)
-      .render("decision-new", { errors: ["יצירת החלטה נכשלה, נסה שוב"] });
+      .render("decision-new", { errors: ["DECISION_CREATE_FAILED"] });
   }
 }
 
@@ -31,15 +31,15 @@ async function show(req: Request, res: Response) {
   try {
     const userId = req.session.userId!;
     const id = req.params.id;
-    if (typeof id !== "string") return res.status(404).send("החלטה לא נמצאה");
+    if (typeof id !== "string") return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     if (z.uuid().safeParse(id).success === false)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     const decision = await decisionService.getDecisionById(userId, id);
-    if (!decision) return res.status(404).send("החלטה לא נמצאה");
+    if (!decision) return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     res.render("decision", { decision, canShare: decision.user_id === userId });
   } catch (err) {
     console.error("show decision failed:", err);
-    return res.status(500).send("החלטה לא נמצאה");
+    return res.status(500).render("message", { code: "DECISION_NOT_FOUND" });
   }
 }
 
@@ -53,7 +53,7 @@ async function showShare(req: Request, res: Response) {
     typeof decisionId !== "string" ||
     !z.uuid().safeParse(decisionId).success
   ) {
-    return res.status(404).send("החלטה לא נמצאה");
+    return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
   }
 
   try {
@@ -61,11 +61,11 @@ async function showShare(req: Request, res: Response) {
       userId,
       decisionId
     );
-    if (!decision) return res.status(404).send("החלטה לא נמצאה");
+    if (!decision) return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     res.render("decision-share", { decisionId, values: {} });
   } catch (err) {
     console.error("show decision share failed:", err);
-    return res.status(500).send("טעינת מסך השיתוף נכשלה");
+    return res.status(500).render("message", { code: "SHARE_LOAD_FAILED" });
   }
 }
 
@@ -75,15 +75,15 @@ async function shareDecision(req: Request, res: Response) {
     const email = req.body.email;
     const decisionId = req.params.id;
     if (typeof decisionId !== "string")
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     if (z.uuid().safeParse(decisionId).success === false)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
 
     await decisionService.shareDecision(userId, decisionId, email);
     res.redirect("/decisions/" + decisionId);
   } catch (err) {
     if (err instanceof NotFoundError)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     throw err;
   }
 }
@@ -91,7 +91,7 @@ async function shareDecision(req: Request, res: Response) {
 function showAcceptInvite(req: Request, res: Response) {
   const token = req.query.token;
   if (typeof token !== "string" || !token)
-    return res.status(400).send("קישור לא תקין");
+    return res.status(400).render("message", { code: "INVALID_LINK" });
   res.render("invite-accept", { token });
 }
 
@@ -105,7 +105,7 @@ async function acceptInvite(req: Request, res: Response) {
     res.redirect("/decisions/" + decisionId);
   } catch (err) {
     if (err instanceof NotFoundError)
-      return res.status(404).send("הזמנה לא תקפה");
+      return res.status(404).render("message", { code: "INVITE_INVALID" });
     throw err;
   }
 }
@@ -114,11 +114,11 @@ async function exportPdf(req: Request, res: Response) {
   try {
     const userId = req.session.userId!;
     const id = req.params.id;
-    if (typeof id !== "string") return res.status(404).send("החלטה לא נמצאה");
+    if (typeof id !== "string") return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     if (z.uuid().safeParse(id).success === false)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     const decision = await decisionService.getDecisionById(userId, id);
-    if (!decision) return res.status(404).send("החלטה לא נמצאה");
+    if (!decision) return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     const html = await new Promise<string>((resolve, reject) =>
       res.render("decision-pdf", { decision }, (err, str) =>
         err ? reject(err) : resolve(str)
@@ -130,7 +130,7 @@ async function exportPdf(req: Request, res: Response) {
     res.send(pdfBuffer);
   } catch (err) {
     console.error("show decision failed:", err);
-    return res.status(500).send("שגיאה בייצוא ל pdf");
+    return res.status(500).render("message", { code: "PDF_EXPORT_FAILED" });
   }
 }
 
@@ -140,15 +140,15 @@ async function createReminder(req: Request, res: Response) {
     const decisionId = req.params.id;
     const remindAt = req.body.remindAt;
     if (typeof decisionId !== "string")
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     if (z.uuid().safeParse(decisionId).success === false)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
 
     await decisionService.createReminder(userId, decisionId, remindAt);
     res.redirect("/decisions/" + decisionId);
   } catch (err) {
     if (err instanceof NotFoundError)
-      return res.status(404).send("החלטה לא נמצאה");
+      return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
     throw err;
   }
 }
@@ -157,9 +157,9 @@ async function getReminder(req: Request, res: Response) {
    const userId = req.session.userId!;
   const decisionId = req.params.id;
   if (typeof decisionId !== "string" || !z.uuid().safeParse(decisionId).success)
-    return res.status(404).send("החלטה לא נמצאה");
-  const decision = await decisionService.getDecisionById(userId, decisionId); 
-  if (!decision) return res.status(404).send("החלטה לא נמצאה");
+    return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
+  const decision = await decisionService.getDecisionById(userId, decisionId);
+  if (!decision) return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
   res.render("decision-remind", {  decisionId, values: {}  });
 }
 

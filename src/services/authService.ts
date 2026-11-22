@@ -11,6 +11,7 @@ import breachService from "./breachService";
 import passwordService from "./passwordService";
 import verificationService from "./verificationService";
 import mailer from "./mailer";
+import { emails } from "../i18n/emails";
 
 
 export async function registerUser(input: RegisterInput): Promise<void> {
@@ -28,8 +29,7 @@ export async function registerUser(input: RegisterInput): Promise<void> {
   await verificationService.sendVerificationEmail(user);  
  }catch(err){
  if (err instanceof EmailAlreadyExistsError) {
-      await mailer.sendMail({ to: normalizedEmail, subject: "חשבון קיים",
-        body: "כבר קיים חשבון עם המייל הזה. אם זה אתה — התחבר." });          // קיים → לא מסגירים
+      await mailer.sendMail({ to: normalizedEmail, ...emails.accountExists() });          // קיים → לא מסגירים
       return;                                                               // תגובה ניטרלית
     }
     throw err; 

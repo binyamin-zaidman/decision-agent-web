@@ -21,17 +21,17 @@ async function showRegister(_req: Request, res: Response) {
 async function register(req: Request, res: Response) {
   try {
     await registerUser(req.body);
-    res.send("נרשמת בהצלחה ✅ בדוק את המייל שלך לאימות");
+    res.render("message", {code: "REGISTER_SUCCESS"} );
   } catch (err) {
     if (err instanceof BreachedPasswordError) {
       return res.status(400).render("register", {
-        errors: ["הסיסמא שגויה — אנא בחר סיסמא אחרת."],
+        errors: [err.message],
         values: req.body
       });
     }
     console.error("register failed:", err);
     res.status(500).render("register", {
-      errors: ["ההרשמה נכשלה, נסה שוב"],
+      errors: ["REGISTER_FAILED"],
       values: req.body
     });
   }
@@ -59,23 +59,22 @@ async function login(req: Request, res: Response) {
     await regenerateSession(req); // ← מזהה סשן חדש = session fixation מת
     req.session.userId = user.id;
     await saveSession(req); // ← לכתוב לפני ה-redirect (מניעת race)
-
-    res.redirect("/me"); // here we nuvigate to home page after login, you can change it to any page you want
+    res.redirect("/me");
   } catch (err) {
     if (err instanceof InvalidCredentialsError) {
       return res.status(401).render("login", {
-        errors: ["אימייל או סיסמה שגויים"],
+        errors: [err.message],
         values: { email: req.body.email }
       });
     }
     if (err instanceof EmailNotVerifiedError) {
       return res.status(403).render("login", {
-        errors: ["המייל עדיין לא אומת. בדוק את תיבת המייל שלך."],
+        errors: [err.message],
         values: { email: req.body.email }
       });
     }
     res.status(500).render("login", {
-      errors: ["ההתחברות נכשלה"],
+      errors: ['LOGIN_FAILED'],
       values: { email: req.body.email }
     });
   }
@@ -106,7 +105,7 @@ async function updateProfile(req: Request, res: Response) {
   } catch (err) {
     console.error("update profile failed:", err);
     res.status(500).render("profile", {
-      errors: ["עדכון הפרופיל נכשל"],
+      errors: ["UPDATE_PROFILE_FAILED"],
       values: { display_name: userNameToChange }
     });
   }
@@ -119,13 +118,13 @@ async function showProfile(req: Request, res: Response) {
 async function verifyEmail(req: Request, res: Response) {
   const token = req.query.token;
   if (!token || typeof token !== "string") {
-    return res.status(400).send("קישור לא תקין");
+    return res.status(400).render("message", { code: "INVALID_LINK" });
   }
   const isValid = await verificationService.verifyToken(token);
   if (isValid) {
-    res.send("אימות עבר בהצלחה");
+    res.render("message", { code: "EMAIL_VERIFIED" });
   } else {
-    res.status(400).send("הטוקן אינו תקף או שפג תוקפו");
+    res.status(400).render("message", { code: "TOKEN_INVALID_OR_EXPIRED" });
   }
 }
 
@@ -134,29 +133,29 @@ function showForgotPassword(_req: Request, res: Response) {
 }
 async function forgotPassword(req: Request, res: Response) {
   await passwordResetService.requestReset(req.body.email);
-  res.send("אם הכתובת קיימת, שלחנו אליה קישור לאיפוס. בדוק את התיבה.");  // זהה תמיד
+  res.render("message", { code: "RESET_EMAIL_SENT" });  // זהה תמיד
 }
 
 function showResetPassword(req: Request, res: Response) {
   const token = req.query.token;
-  if (typeof token !== "string" || !token) return res.status(400).send("קישור לא תקין");
+  if (typeof token !== "string" || !token) return res.status(400).render("message", { code: "INVALID_LINK" });
   res.render("reset-password", { token });
 }
 
 async function resetPassword(req: Request, res: Response) {
   try {
     const ok = await passwordResetService.resetPassword(req.body.token, req.body.password);
-    if (!ok) return res.status(400).send("הקישור לא תקין או שפג תוקפו. בקש חדש.");
+    if (!ok) return res.status(400).render("message", { code: "RESET_LINK_INVALID" });
     res.redirect("/login");
   } catch (err) {
     if (err instanceof BreachedPasswordError) {
       return res.status(400).render("reset-password", {
         token: req.body.token,                               // שומרים את ה-token
-        errors: ["הסיסמה נמצאה במאגר שנפרץ — בחר אחרת."]
+        errors: ["BREACHED_PASSWORD"]
       });
     }
     console.error("reset failed:", err);
-    res.status(500).send("האיפוס נכשל");
+    res.status(500).render("message", { code: "RESET_FAILED" });
   }
 }
 

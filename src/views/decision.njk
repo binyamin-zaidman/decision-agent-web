@@ -3,38 +3,38 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="/style.css">
-  <title>החלטה — Decision Agent</title>
+  <title>{{ t("DECISION_TITLE") }} — Decision Agent</title>
 </head>
 <body>
-  <p><a href="/decisions">← חזרה לכל ההחלטות</a></p>
+  <p><a href="/decisions">{{ t("ACTION_BACK_TO_DECISIONS") }}</a></p>
 
-  <h1>השאלה</h1>
+  <h1>{{ t("DECISION_QUESTION") }}</h1>
   <p>{{ decision.prompt }}</p>
 
-  <h2>מסגור מחדש</h2>
+  <h2>{{ t("DECISION_REFRAME") }}</h2>
   <p>{{ decision.result.reframe }}</p>
 
-  <h2>אפשרויות</h2>
+  <h2>{{ t("DECISION_OPTIONS") }}</h2>
   {% for opt in decision.result.options %}
   <h3>{{ opt.name }}</h3>
-  <strong>יתרונות</strong>
+  <strong>{{ t("DECISION_PROS") }}</strong>
   <ul>{% for p in opt.pros %}<li>{{ p }}</li>{% endfor %}</ul>
-  <strong>חסרונות</strong>
+  <strong>{{ t("DECISION_CONS") }}</strong>
   <ul>{% for c in opt.cons %}<li>{{ c }}</li>{% endfor %}</ul>
   {% endfor %}
 
-  <h2>המלצה</h2>
+  <h2>{{ t("DECISION_RECOMMENDATION") }}</h2>
   <p>{{ decision.result.recommendation }}</p>
 
-  <h2>נימוק</h2>
+  <h2>{{ t("DECISION_REASONING") }}</h2>
   <p>{{ decision.result.reasoning }}</p>
 
-  <h2>סיכונים</h2>
+  <h2>{{ t("DECISION_RISKS") }}</h2>
   <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
-<a href="/decisions/{{ decision.id }}/pdf">הורד PDF</a>
-<a href="/decisions/{{ decision.id }}/remind">קבע תזכורת</a>
+<a href="/decisions/{{ decision.id }}/pdf">{{ t("ACTION_DOWNLOAD_PDF") }}</a>
+<a href="/decisions/{{ decision.id }}/remind">{{ t("ACTION_SET_REMINDER") }}</a>
 {% if canShare %}
-<p><a href="/decisions/{{ decision.id }}/share">שתף החלטה</a></p>
+<p><a href="/decisions/{{ decision.id }}/share">{{ t("ACTION_SHARE_DECISION") }}</a></p>
 {% endif %}
 </body>
 </html>

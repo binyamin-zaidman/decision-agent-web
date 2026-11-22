@@ -3,44 +3,44 @@
 <head>
 	<meta charset="UTF-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>תקציב</title>
+	<title>{{ t("BUDGET_TITLE") }}</title>
 	<link rel="stylesheet" href="/style.css">
-			
+
 </head>
 <body>
-<h1>עדכון התקציב שלי</h1>
+<h1>{{ t("BUDGET_HEADING") }}</h1>
 	<main class="profile-card">
-		{% if successMessage %} 
-			<p class="notice success" role="status">{{ successMessage }}</p>
+		{% if successMessage %}
+			<p class="notice success" role="status">{{ t(successMessage) }}</p>
 		{% endif %}
 		{% if errors %}
-			<p class="notice error" role="alert">{{ errors[0] }}</p>
+			<p class="notice error" role="alert">{{ t(errors[0]) }}</p>
 		{% endif %}
 
 		<form method="post" action="/budget">
             <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-			<label for="monthly_income">הכנסה חודשית</label>
+			<label for="monthly_income">{{ t("FIELD_MONTHLY_INCOME") }}</label>
 			<input
 				id="monthly_income"
 				name="monthly_income"
 				type="number" min="0" step="0.01" value="{{ values.monthly_income }}"
 				required
 			>
-			<label for="monthly_expenses">הוצאות חודשיות</label>
+			<label for="monthly_expenses">{{ t("FIELD_MONTHLY_EXPENSES") }}</label>
 			<input
 				id="monthly_expenses"
 				name="monthly_expenses"
 				type="number" min="0" step="0.01" value="{{ values.monthly_expenses }}"
 				required
 			>
-			<label for="current_savings">חיסכון נוכחי</label>
+			<label for="current_savings">{{ t("FIELD_CURRENT_SAVINGS") }}</label>
 			<input
 				id="current_savings"
 				name="current_savings"
 				type="number" min="0" step="0.01" value="{{ values.current_savings }}"
 				required
 			>
-			<button type="submit">שמירת שינויים</button>
+			<button type="submit">{{ t("ACTION_SAVE") }}</button>
 		</form>
 	</main>
 </body>

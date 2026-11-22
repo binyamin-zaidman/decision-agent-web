@@ -2,6 +2,7 @@ import userRepository from "../repositories/userRepository";
 import verificationTokenRepository from "../repositories/verificationTokenRepository";
 import { generateToken, hashToken } from "../utils/token";
 import mailer from "./mailer";
+import { emails } from "../i18n/emails";
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 שעות
 
@@ -12,11 +13,7 @@ async function sendVerificationEmail(user: { id: string; email: string }): Promi
   await verificationTokenRepository.createVerificationToken(user.id, tokenHash, expiresAt);
 
   const link = `${process.env.APP_ORIGIN}/verify-email?token=${token}`;
-  await mailer.sendMail({
-    to: user.email,
-    subject: "אימות כתובת המייל",
-    body: `לאימות החשבון, היכנס לקישור:\n${link}`,
-  });
+  await mailer.sendMail({ to: user.email, ...emails.verifyEmail(link) });
 }
 
 async function verifyToken(rawToken:string):Promise<boolean>{

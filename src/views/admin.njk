@@ -3,20 +3,20 @@
 <head>
   <meta charset="utf-8">
   <link rel="stylesheet" href="/style.css">
-  <title>אדמין — Decision Agent</title>
+  <title>{{ t("ADMIN_TITLE") }} — Decision Agent</title>
 </head>
 <body>
-  <h1>ניהול משתמשים</h1>
+  <h1>{{ t("ADMIN_TITLE") }}</h1>
   {% if errors %}
-  <ul class="error">{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
   {% endif %}
 
   <table>
     <thead>
       <tr>
-        <th>אימייל</th>
-        <th>שם תצוגה</th>
-        <th>תפקיד</th>
+        <th>{{ t("FIELD_EMAIL") }}</th>
+        <th>{{ t("COL_DISPLAY_NAME") }}</th>
+        <th>{{ t("COL_ROLE") }}</th>
       </tr>
     </thead>
     <tbody>
@@ -28,7 +28,7 @@
       </tr>
       {% else %}
       <tr>
-        <td colspan="3">אין משתמשים</td>
+        <td colspan="3">{{ t("ADMIN_NO_USERS") }}</td>
       </tr>
       {% endfor %}
     </tbody>
