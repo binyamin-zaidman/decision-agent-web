@@ -1,21 +1,23 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{t("REGISTER_TITLE")}} — Decision Agent</title>
-</head>
-<body>
-  <h1>{{t("REGISTER_TITLE")}}</h1>
+{% extends "base.njk" %}
+{% block title %}{{ t("REGISTER_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<div class="card auth-card">
+  <h1>{{ t("REGISTER_TITLE") }}</h1>
   {% if errors %}
-<ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
-{% endif %}
+  <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
+  {% endif %}
   <form method="POST" action="/register">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-    <label>{{t("FIELD_EMAIL")}}: <input type="email" name="email" required></label><br><br>
-    <label>{{t("FIELD_PASSWORD")}}: <input type="password" name="password" required></label><br><br>
-    <label>{{t("FIELD_DISPLAY_NAME")}}: <input type="text" name="display_name"></label><br><br>
-    <button type="submit">{{t("ACTION_REGISTER")}}</button>
+    <label>{{ t("FIELD_EMAIL") }}
+      <input type="email" name="email" value="{{ values.email or '' }}" required>
+    </label>
+    <label>{{ t("FIELD_PASSWORD") }}
+      <input type="password" name="password" required>
+    </label>
+    <label>{{ t("FIELD_DISPLAY_NAME") }}
+      <input type="text" name="display_name" value="{{ values.display_name or '' }}">
+    </label>
+    <button type="submit" class="btn-block">{{ t("ACTION_REGISTER") }}</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}

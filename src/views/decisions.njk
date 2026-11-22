@@ -1,15 +1,11 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("DECISIONS_TITLE") }} — Decision Agent</title>
-</head>
-<body>
-  <h1>{{ t("DECISIONS_TITLE") }}</h1>
-  <p><a href="/decisions/new">{{ t("ACTION_NEW_DECISION") }}</a></p>
-  {% if decisions.length %}
-  <ul>
+{% extends "base.njk" %}
+{% block title %}{{ t("DECISIONS_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<h1>{{ t("DECISIONS_TITLE") }}</h1>
+<p class="actions"><a class="btn" href="/decisions/new">{{ t("ACTION_NEW_DECISION") }}</a></p>
+{% if decisions.length %}
+<div class="card">
+  <ul class="list">
     {% for d in decisions %}
     <li>
       <a href="/decisions/{{ d.id }}">{{ d.prompt }}</a>
@@ -17,8 +13,8 @@
     </li>
     {% endfor %}
   </ul>
-  {% else %}
-  <p>{{ t("DECISIONS_EMPTY") }}</p>
-  {% endif %}
-</body>
-</html>
+</div>
+{% else %}
+<p>{{ t("DECISIONS_EMPTY") }}</p>
+{% endif %}
+{% endblock %}

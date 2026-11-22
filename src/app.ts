@@ -1,4 +1,5 @@
 import express from "express";
+import type { Request, Response, NextFunction } from "express";
 import session from "express-session";
 import nunjucks from "nunjucks";
 import { t } from "./i18n/he";
@@ -58,6 +59,11 @@ export function createApp() {
       }
     })
   );
+
+  app.use((req: Request, res: Response, next: NextFunction) => {
+    res.locals.currentUserId = req.session.userId;
+    next();
+  });
 
   app.use("/", exposeCsrfToken, userRoute, decisionRoute);
   return app;

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="stylesheet" href="/style.css">
+  <title>{% block title %}Decision Agent{% endblock %}</title>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="/decisions">Decision Agent</a>
+    {% if currentUserId %}
+    <nav class="site-nav">
+      <a href="/decisions">{{ t("NAV_DECISIONS") }}</a>
+      <a href="/budget">{{ t("NAV_BUDGET") }}</a>
+      <a href="/profile">{{ t("NAV_PROFILE") }}</a>
+      <form method="POST" action="/logout" class="nav-logout">
+        <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+        <button type="submit" class="link-button">{{ t("ACTION_LOGOUT") }}</button>
+      </form>
+    </nav>
+    {% endif %}
+  </header>
+
+  <main class="site-main">
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

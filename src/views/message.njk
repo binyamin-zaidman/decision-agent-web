@@ -1,11 +1,7 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>Decision Agent</title>
-</head>
-<body>
+{% extends "base.njk" %}
+{% block title %}Decision Agent{% endblock %}
+{% block content %}
+<div class="card auth-card">
   <p class="message">{{ t(code) }}</p>
-</body>
-</html>
+</div>
+{% endblock %}

@@ -1,13 +1,8 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("DECISION_TITLE") }} — Decision Agent</title>
-</head>
-<body>
-  <p><a href="/decisions">{{ t("ACTION_BACK_TO_DECISIONS") }}</a></p>
-
+{% extends "base.njk" %}
+{% block title %}{{ t("DECISION_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<p><a class="back-link" href="/decisions">{{ t("ACTION_BACK_TO_DECISIONS") }}</a></p>
+<div class="card">
   <h1>{{ t("DECISION_QUESTION") }}</h1>
   <p>{{ decision.prompt }}</p>
 
@@ -31,10 +26,10 @@
 
   <h2>{{ t("DECISION_RISKS") }}</h2>
   <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
-<a href="/decisions/{{ decision.id }}/pdf">{{ t("ACTION_DOWNLOAD_PDF") }}</a>
-<a href="/decisions/{{ decision.id }}/remind">{{ t("ACTION_SET_REMINDER") }}</a>
-{% if canShare %}
-<p><a href="/decisions/{{ decision.id }}/share">{{ t("ACTION_SHARE_DECISION") }}</a></p>
-{% endif %}
-</body>
-</html>
+</div>
+<p class="actions">
+  <a class="btn" href="/decisions/{{ decision.id }}/pdf">{{ t("ACTION_DOWNLOAD_PDF") }}</a>
+  <a class="btn" href="/decisions/{{ decision.id }}/remind">{{ t("ACTION_SET_REMINDER") }}</a>
+  {% if canShare %}<a class="btn" href="/decisions/{{ decision.id }}/share">{{ t("ACTION_SHARE_DECISION") }}</a>{% endif %}
+</p>
+{% endblock %}
