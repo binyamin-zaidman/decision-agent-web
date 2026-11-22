@@ -2,34 +2,73 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("DECISION_TITLE") }} — Decision Agent</title>
+  <title>{{ t("DECISION_TITLE") }}</title>
+  <style>
+    @page { margin: 22mm 18mm; }
+    * { box-sizing: border-box; }
+    body {
+      font-family: Arial, "Helvetica Neue", sans-serif;
+      color: #1d2939;
+      line-height: 1.6;
+      font-size: 11.5pt;
+      margin: 0;
+    }
+    .brand { color: #667085; font-size: 9pt; letter-spacing: .3pt; margin: 0 0 14pt; }
+    h1 { font-size: 19pt; font-weight: 700; margin: 0 0 16pt; }
+    h2 {
+      font-size: 13pt;
+      font-weight: 700;
+      color: #2857c5;
+      margin: 18pt 0 6pt;
+      border-bottom: 1px solid #e4e7ec;
+      padding-bottom: 3pt;
+    }
+    h3 { font-size: 12pt; font-weight: 700; margin: 0 0 4pt; }
+    p { margin: 0 0 8pt; }
+    ul { margin: 2pt 0 6pt; padding-inline-start: 18pt; }
+    li { margin: 0 0 3pt; }
+    .option {
+      border: 1px solid #e4e7ec;
+      border-radius: 8px;
+      padding: 10pt 12pt;
+      margin: 0 0 10pt;
+      page-break-inside: avoid;
+    }
+    .label { font-weight: 700; color: #667085; font-size: 9.5pt; margin: 6pt 0 2pt; }
+    .recommend {
+      background: #eef3ff;
+      border: 1px solid #c7d6f7;
+      border-radius: 8px;
+      padding: 10pt 12pt;
+      margin: 0 0 8pt;
+    }
+  </style>
 </head>
 <body>
-
-  <h1>{{ t("DECISION_QUESTION") }}</h1>
-  <p>{{ decision.prompt }}</p>
+  <p class="brand">Decision Agent</p>
+  <h1>{{ decision.prompt }}</h1>
 
   <h2>{{ t("DECISION_REFRAME") }}</h2>
   <p>{{ decision.result.reframe }}</p>
 
   <h2>{{ t("DECISION_OPTIONS") }}</h2>
   {% for opt in decision.result.options %}
-  <h3>{{ opt.name }}</h3>
-  <strong>{{ t("DECISION_PROS") }}</strong>
-  <ul>{% for p in opt.pros %}<li>{{ p }}</li>{% endfor %}</ul>
-  <strong>{{ t("DECISION_CONS") }}</strong>
-  <ul>{% for c in opt.cons %}<li>{{ c }}</li>{% endfor %}</ul>
+  <div class="option">
+    <h3>{{ opt.name }}</h3>
+    <p class="label">{{ t("DECISION_PROS") }}</p>
+    <ul>{% for p in opt.pros %}<li>{{ p }}</li>{% endfor %}</ul>
+    <p class="label">{{ t("DECISION_CONS") }}</p>
+    <ul>{% for c in opt.cons %}<li>{{ c }}</li>{% endfor %}</ul>
+  </div>
   {% endfor %}
 
   <h2>{{ t("DECISION_RECOMMENDATION") }}</h2>
-  <p>{{ decision.result.recommendation }}</p>
+  <div class="recommend"><p style="margin:0">{{ decision.result.recommendation }}</p></div>
 
   <h2>{{ t("DECISION_REASONING") }}</h2>
   <p>{{ decision.result.reasoning }}</p>
 
   <h2>{{ t("DECISION_RISKS") }}</h2>
   <ul>{% for r in decision.result.risks %}<li>{{ r }}</li>{% endfor %}</ul>
-    <a href="/decisions/{{ decision.id }}/pdf">{{ t("ACTION_DOWNLOAD_PDF") }}</a>.
 </body>
 </html>

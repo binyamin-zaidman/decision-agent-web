@@ -1,21 +1,18 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("SHARE_TITLE") }} — Decision Agent</title>
-</head>
-<body>
-  <p><a href="/decisions">{{ t("ACTION_BACK_TO_DECISION") }}</a></p>
+{% extends "base.njk" %}
+{% block title %}{{ t("SHARE_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<p><a class="back-link" href="/decisions">{{ t("ACTION_BACK_TO_DECISION") }}</a></p>
+<div class="card auth-card">
   <h1>{{ t("SHARE_TITLE") }}</h1>
   {% if errors %}
   <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
   {% endif %}
   <form method="POST" action="">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-    <label for="email">{{ t("FIELD_EMAIL") }}</label>
-    <input id="email" type="email" name="email" value="{{ values.email or '' }}" maxlength="255" required>
-    <button type="submit">{{ t("ACTION_SHARE") }}</button>
+    <label>{{ t("FIELD_EMAIL") }}
+      <input type="email" name="email" value="{{ values.email or '' }}" maxlength="255" required>
+    </label>
+    <button type="submit" class="btn-block">{{ t("ACTION_SHARE") }}</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}

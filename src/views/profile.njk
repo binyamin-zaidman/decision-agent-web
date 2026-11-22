@@ -1,40 +1,32 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-	<meta charset="UTF-8">
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<title>{{ t("PROFILE_TITLE") }}</title>
-	<link rel="stylesheet" href="/style.css">
-</head>
-<body>
-	<main class="profile-card">
-		<h1>{{ t("PROFILE_HEADING") }}</h1>
-		<p class="description">{{ t("PROFILE_DESCRIPTION") }}</p>
-
-		{% if successMessage %}
-			<p class="notice success" role="status">{{ t(successMessage) }}</p>
-		{% endif %}
-		{% if errors %}
-			<p class="notice error" role="alert">{{ t(errors[0]) }}</p>
-		{% endif %}
-
-		<form method="post" action="/profile">
-			<label for="display_name">{{ t("FIELD_PROFILE_NAME") }}</label>
-            <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-			<input
-				id="display_name"
-				name="display_name"
-				type="text"
-				value="{{ values.display_name or user.display_name or '' }}"
-				placeholder="{{ t('PROFILE_NAME_PLACEHOLDER') }}"
-				maxlength="50"
-				autocomplete="nickname"
-				aria-describedby="name-hint"
-				required
-			>
-			<p class="hint" id="name-hint">{{ t("PROFILE_NAME_HINT") }}</p>
-			<button type="submit">{{ t("ACTION_SAVE") }}</button>
-		</form>
-	</main>
-</body>
-</html>
+{% extends "base.njk" %}
+{% block title %}{{ t("PROFILE_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<h1>{{ t("PROFILE_HEADING") }}</h1>
+<div class="card">
+  <p class="description">{{ t("PROFILE_DESCRIPTION") }}</p>
+  {% if successMessage %}
+  <p class="notice success" role="status">{{ t(successMessage) }}</p>
+  {% endif %}
+  {% if errors %}
+  <p class="notice error" role="alert">{{ t(errors[0]) }}</p>
+  {% endif %}
+  <form method="post" action="/profile">
+    <input type="hidden" name="_csrf" value="{{ csrfToken }}">
+    <label for="display_name">{{ t("FIELD_PROFILE_NAME") }}
+      <input
+        id="display_name"
+        name="display_name"
+        type="text"
+        value="{{ values.display_name or user.display_name or '' }}"
+        placeholder="{{ t('PROFILE_NAME_PLACEHOLDER') }}"
+        maxlength="50"
+        autocomplete="nickname"
+        aria-describedby="name-hint"
+        required
+      >
+    </label>
+    <p class="hint" id="name-hint">{{ t("PROFILE_NAME_HINT") }}</p>
+    <button type="submit" class="btn-block">{{ t("ACTION_SAVE") }}</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,16 +1,11 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("ADMIN_TITLE") }} — Decision Agent</title>
-</head>
-<body>
-  <h1>{{ t("ADMIN_TITLE") }}</h1>
-  {% if errors %}
-  <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
-  {% endif %}
-
+{% extends "base.njk" %}
+{% block title %}{{ t("ADMIN_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<h1>{{ t("ADMIN_TITLE") }}</h1>
+{% if errors %}
+<ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
+{% endif %}
+<div class="card">
   <table>
     <thead>
       <tr>
@@ -33,5 +28,5 @@
       {% endfor %}
     </tbody>
   </table>
-</body>
-</html>
+</div>
+{% endblock %}

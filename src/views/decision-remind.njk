@@ -1,20 +1,17 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("REMIND_TITLE") }}</title>
-</head>
-<body>
+{% extends "base.njk" %}
+{% block title %}{{ t("REMIND_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<div class="card auth-card">
   <h1>{{ t("REMIND_TITLE") }}</h1>
   {% if errors %}
   <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
   {% endif %}
   <form method="POST" action="">
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
-    <label for="remindAt">{{ t("ACTION_CREATE_REMINDER") }}</label>
-    <input id="remindAt" type="date" name="remindAt" value="{{ values.remindAt or '' }}" required>
-    <button type="submit">{{ t("ACTION_CREATE_REMINDER") }}</button>
+    <label>{{ t("ACTION_CREATE_REMINDER") }}
+      <input type="date" name="remindAt" value="{{ values.remindAt or '' }}" required>
+    </label>
+    <button type="submit" class="btn-block">{{ t("ACTION_CREATE_REMINDER") }}</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}

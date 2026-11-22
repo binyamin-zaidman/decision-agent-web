@@ -34,6 +34,11 @@ const he: Record<string, string> = {
   PROFILE_TITLE:       "עדכון פרופיל",
   PROFILE_HEADING:     "עדכון שם הפרופיל",
 
+  // nav
+  NAV_DECISIONS: "החלטות",
+  NAV_BUDGET:    "תקציב",
+  NAV_PROFILE:   "פרופיל",
+
   // decision sections (decision.njk + decision-pdf.njk)
   DECISION_QUESTION:       "השאלה",
   DECISION_REFRAME:        "מסגור מחדש",

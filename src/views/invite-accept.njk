@@ -1,11 +1,7 @@
-<!DOCTYPE html>
-<html lang="he" dir="rtl">
-<head>
-  <meta charset="utf-8">
-  <link rel="stylesheet" href="/style.css">
-  <title>{{ t("INVITE_TITLE") }} — Decision Agent</title>
-</head>
-<body>
+{% extends "base.njk" %}
+{% block title %}{{ t("INVITE_TITLE") }} — Decision Agent{% endblock %}
+{% block content %}
+<div class="card auth-card">
   <h1>{{ t("INVITE_TITLE") }}</h1>
   {% if errors %}
   <ul class="error">{% for e in errors %}<li>{{ t(e) }}</li>{% endfor %}</ul>
@@ -14,7 +10,7 @@
     <input type="hidden" name="_csrf" value="{{ csrfToken }}">
     <input type="hidden" name="token" value="{{ token or values.token }}">
     <p>{{ t("INVITE_CONFIRM") }}</p>
-    <button type="submit">{{ t("ACTION_ACCEPT") }}</button>
+    <button type="submit" class="btn-block">{{ t("ACTION_ACCEPT") }}</button>
   </form>
-</body>
-</html>
+</div>
+{% endblock %}
