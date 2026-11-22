@@ -1,9 +1,14 @@
 import "dotenv/config";
 import { createApp } from "./app";
 import { pool } from "./db/pool";
+import { sendDueReminders } from "./services/reminderService";
 
 const PORT = Number(process.env.PORT) || 3000;
 const app = createApp();
+
+setInterval(() => {
+  sendDueReminders().catch(err => console.error("[scheduler] tick failed:", err));
+}, 60_000)
 
 pool.query("SELECT NOW()")
   .then((r) => console.log("✅ DB connected:", r.rows[0].now))

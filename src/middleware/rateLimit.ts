@@ -47,3 +47,11 @@ export const decisionLimiter = rateLimit({
   keyGenerator: (req) => req.session.userId ?? (req.ip ? ipKeyGenerator(req.ip) : "anon"),
 });
 
+export const reminderLimiter = rateLimit({
+  windowMs: 60 * 60 * 1000, 
+  limit: 20,                
+  standardHeaders: "draft-7",
+  legacyHeaders: false,
+  keyGenerator: (req) => req.session.userId ?? (req.ip ? ipKeyGenerator(req.ip) : "anon"),
+});
+
