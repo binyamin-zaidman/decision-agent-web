@@ -3,14 +3,14 @@ import {
   loginUser,
   registerUser,
   updateUserProfile,
-  getAllUsers
+  getAllUsers,
+  getUserById
 } from "../services/authService";
 import {
   BreachedPasswordError,
   EmailNotVerifiedError,
   InvalidCredentialsError
 } from "../types/errors";
-import userRepository from "../repositories/userRepository";
 import verificationService from "../services/verificationService";
 import passwordResetService from "../services/passwordResetService";
 
@@ -89,7 +89,7 @@ async function logout(req: Request, res: Response) {
 }
 
 async function me(req: Request, res: Response) {
-  const user = await userRepository.findById(req.session.userId!); // requireLogin מבטיח שקיים
+  const user = await getUserById(req.session.userId!); // requireLogin מבטיח שקיים
   res.render("me", { user });
 }
 async function usersList(req: Request, res: Response) {
@@ -112,14 +112,11 @@ async function updateProfile(req: Request, res: Response) {
 }
 
 async function showProfile(req: Request, res: Response) {
-  const user = await userRepository.findById(req.session.userId!);
+  const user = await getUserById(req.session.userId!);
   res.render("profile", { user });
 }
 async function verifyEmail(req: Request, res: Response) {
-  const token = req.query.token;
-  if (!token || typeof token !== "string") {
-    return res.status(400).render("message", { code: "INVALID_LINK" });
-  }
+  const token = req.query.token as string;
   const isValid = await verificationService.verifyToken(token);
   if (isValid) {
     res.render("message", { code: "EMAIL_VERIFIED" });
@@ -137,9 +134,7 @@ async function forgotPassword(req: Request, res: Response) {
 }
 
 function showResetPassword(req: Request, res: Response) {
-  const token = req.query.token;
-  if (typeof token !== "string" || !token) return res.status(400).render("message", { code: "INVALID_LINK" });
-  res.render("reset-password", { token });
+  res.render("reset-password", { token: req.query.token });
 }
 
 async function resetPassword(req: Request, res: Response) {
