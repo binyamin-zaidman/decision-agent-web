@@ -64,6 +64,10 @@ export function getAllUsers() {
   return userRepository.findAll();
 }
 
+export function getUserById(userId: string) {
+  return userRepository.findById(userId);
+}
+
 export const updateUserProfile = (userId: string, displayName: string) => {
   return userRepository.updateProfile(userId, displayName);
 };

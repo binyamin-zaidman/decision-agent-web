@@ -1,10 +1,11 @@
 import { BudgetInput, BudgetRow } from "../types/budgetType"
 import budgetRepository from "../repositories/budgetRepository"
+import { formatShekels } from "../utils/money"
 
 async function getBudget(userId:string): Promise<BudgetInput> {
     const budget = await budgetRepository.findByUserId(userId);
     return budget??{ monthly_income: 0, monthly_expenses: 0, current_savings: 0 };
-} 
+}
 
 async function saveBudget(userId: string, input: BudgetInput): Promise<BudgetRow> {
   return budgetRepository.upsert(userId, input);
@@ -19,13 +20,13 @@ if(monthly_expenses=== 0 && monthly_income === 0 && current_savings === 0) {
 
 const contextLines: string[] = [];
 if (monthly_income > 0) {
-  contextLines.push(`הכנסה חודשית: ₪${(monthly_income / 100).toFixed(2)}`);
+  contextLines.push(`הכנסה חודשית: ${formatShekels(monthly_income)}`);
 }
 if (monthly_expenses > 0) {
-  contextLines.push(`הוצאות חודשיות: ₪${(monthly_expenses / 100).toFixed(2)}`);
+  contextLines.push(`הוצאות חודשיות: ${formatShekels(monthly_expenses)}`);
 }
 if (current_savings > 0) {
-  contextLines.push(`חסכונות נוכחיים: ₪${(current_savings / 100).toFixed(2)}`);
+  contextLines.push(`חסכונות נוכחיים: ${formatShekels(current_savings)}`);
 }
 
 return contextLines.join(" | ");
