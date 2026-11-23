@@ -1,4 +1,5 @@
 import { NextFunction, Request, Response } from "express";
+import { config } from "../config";
 
 export const originCheck = (req:Request, res:Response, next:NextFunction) => {
 
@@ -8,7 +9,7 @@ export const originCheck = (req:Request, res:Response, next:NextFunction) => {
     }
     const origin = req.get("origin");
     if(origin && origin !== "null"){
-        if(origin === process.env.APP_ORIGIN){
+        if(origin === config.APP_ORIGIN){
             next();
             return;
         }
@@ -21,7 +22,7 @@ export const originCheck = (req:Request, res:Response, next:NextFunction) => {
         return;
     }
     try{
-        if(new URL(referer).origin === process.env.APP_ORIGIN){
+        if(new URL(referer).origin === config.APP_ORIGIN){
             next();
             return;
         }

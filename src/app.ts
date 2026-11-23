@@ -11,10 +11,13 @@ import { exposeCsrfToken } from "./middleware/csrf";
 import helmet from "helmet";
 import { exposeNonceToken } from "./middleware/csp";
 import {globalLimiter} from "./middleware/rateLimit";
+import { errorHandler } from "./middleware/errorHandler";
+import { config } from "./config";
 
 export function createApp() {
   const app = express();
-  const env = nunjucks.configure("src/views", { autoescape: true, express: app, noCache: process.env.NODE_ENV !== "production",  });
+  app.set("trust proxy", config.NODE_ENV === "production" ? 1 : false);
+  const env = nunjucks.configure("src/views", { autoescape: true, express: app, noCache: config.NODE_ENV !== "production",  });
   env.addGlobal("t", t);
   app.set("view engine", "njk");
   app.use(exposeNonceToken);
@@ -27,8 +30,8 @@ export function createApp() {
         styleSrc: ["'self'"],
         upgradeInsecureRequests: null
       }
-    },referrerPolicy: { policy: "strict-origin-when-cross-origin" }
-
+    },referrerPolicy: { policy: "strict-origin-when-cross-origin" },
+    hsts: { maxAge: 31536000, includeSubDomains: true }
   })
 );
   app.use(express.urlencoded({ extended: false }));
@@ -36,24 +39,17 @@ export function createApp() {
   app.use(globalLimiter);
   const PgSession = connectPgSimple(session);
 
-  if (!process.env.SESSION_SECRET) {
-    throw new Error("SESSION_SECRET is missing");
-  }
-
-  if (!process.env.APP_ORIGIN) {
-    throw new Error("APP_ORIGIN is missing");
-  }
-
   app.use(
     session({
+      name: "sid",
       store: new PgSession({ pool: pool, tableName: "session" }),
-      secret: process.env.SESSION_SECRET,
+      secret: config.SESSION_SECRET,
       resave: false,
       saveUninitialized: false,
       rolling: true, // The expiration period renews with every activity.
       cookie: {
         httpOnly: true, //JS cannot read → XSS does not steal
-        secure: process.env.NODE_ENV === "production", // HTTPS only in production
+        secure: config.NODE_ENV === "production", // HTTPS only in production
         sameSite: "lax", // First line of defense against CSRF
         maxAge: 1000 * 60 * 30 // 30 minutes
       }
@@ -66,5 +62,6 @@ export function createApp() {
   });
 
   app.use("/", exposeCsrfToken, userRoute, decisionRoute);
+  app.use(errorHandler); 
   return app;
 }

@@ -95,6 +95,7 @@ const he: Record<string, string> = {
   SHARE_LOAD_FAILED:        "טעינת מסך השיתוף נכשלה",
   INVITE_INVALID:           "הזמנה לא תקפה",
   PDF_EXPORT_FAILED:        "שגיאה בייצוא ל-PDF",
+  SERVER_ERROR:             "משהו השתבש. נסה שוב מאוחר יותר.",
 };
 
 export function t(code: string): string {

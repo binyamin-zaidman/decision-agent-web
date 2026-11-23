@@ -7,6 +7,7 @@ import mailer from "./mailer";
 import { emails } from "../i18n/emails";
 import sessionRepository from "../repositories/sessionRepository";
 import passwordService from "./passwordService";
+import { config } from "../config";
 
 const TOKEN_TTL_MS = 60 * 60 * 1000; // שעה
 
@@ -17,7 +18,7 @@ async function requestReset(email: string): Promise<void> {
   const { token, tokenHash } = generateToken();                                       
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);                              
   await passwordResetTokenRepository.createPasswordResetToken(user.id, tokenHash, expiresAt); 
-  const link = `${process.env.APP_ORIGIN}/reset-password?token=${token}`;             
+  const link = `${config.APP_ORIGIN}/reset-password?token=${token}`;             
   await mailer.sendMail({ to: user.email, ...emails.passwordReset(link) });
 }
 

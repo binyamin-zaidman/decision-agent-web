@@ -3,6 +3,7 @@ import verificationTokenRepository from "../repositories/verificationTokenReposi
 import { generateToken, hashToken } from "../utils/token";
 import mailer from "./mailer";
 import { emails } from "../i18n/emails";
+import { config } from "../config";
 
 const TOKEN_TTL_MS = 24 * 60 * 60 * 1000; // 24 שעות
 
@@ -12,7 +13,7 @@ async function sendVerificationEmail(user: { id: string; email: string }): Promi
   const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
   await verificationTokenRepository.createVerificationToken(user.id, tokenHash, expiresAt);
 
-  const link = `${process.env.APP_ORIGIN}/verify-email?token=${token}`;
+  const link = `${config.APP_ORIGIN}/verify-email?token=${token}`;
   await mailer.sendMail({ to: user.email, ...emails.verifyEmail(link) });
 }
 
