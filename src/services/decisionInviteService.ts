@@ -5,6 +5,7 @@ import { NotFoundError } from "../types/errors";
 import { generateToken, hashToken } from "../utils/token";
 import mailer from "./mailer";
 import { emails } from "../i18n/emails";
+import { config } from "../config";
 const TTL = 24 * 60 * 60 * 1000; // 24 שעות
 
 // decisionInviteService.ts
@@ -12,7 +13,7 @@ async function createInvite(decisionId: string, invitedEmail: string): Promise<v
   const { token, tokenHash } = generateToken();            // הכלי
   const expiresAt = new Date(Date.now() + TTL);
   await decisionInviteRepository.create(decisionId, invitedEmail, tokenHash, expiresAt);
-  const link = `${process.env.APP_ORIGIN}/invites/accept?token=${token}`;
+  const link = `${config.APP_ORIGIN}/invites/accept?token=${token}`;
   await mailer.sendMail({ to: invitedEmail, ...emails.decisionShared(link) });
 }
 

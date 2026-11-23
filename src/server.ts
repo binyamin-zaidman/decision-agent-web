@@ -1,9 +1,10 @@
 import "dotenv/config";
+import { config } from "./config";
 import { createApp } from "./app";
 import { pool } from "./db/pool";
 import { sendDueReminders } from "./services/reminderService";
 
-const PORT = Number(process.env.PORT) || 3000;
+const PORT = config.PORT;
 const app = createApp();
 
 setInterval(() => {

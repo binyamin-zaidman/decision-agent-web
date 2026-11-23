@@ -83,7 +83,7 @@ async function login(req: Request, res: Response) {
 async function logout(req: Request, res: Response) {
   req.session.destroy((err) => {
     if (err) console.error("logout failed:", err);
-    res.clearCookie("connect.sid");
+    res.clearCookie("sid");
     res.redirect("/login");
   });
 }

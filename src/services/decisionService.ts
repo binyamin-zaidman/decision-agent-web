@@ -8,8 +8,9 @@ import * as decisionInviteService from "./decisionInviteService";
 import budgetService from "./budgetService";
 import { BudgetInput } from "../types/budgetType";
 import reminderRepository from "../repositories/reminderRepository";
+import { config } from "../config";
 
-const client = new Anthropic();
+const client = new Anthropic({ apiKey: config.ANTHROPIC_API_KEY });
 const SYSTEM_PROMPT =
 "You are a personal decision advisor. Analyze the decision in a structured way: Reframe what is really important, present options (including those not mentioned — bargain, wait, use, give up),weigh pros/cons and risks, and make one clear recommendation with a brief rationale.Don’t make up numbers; if information is missing — say so. Answer in Hebrew and fill in all the fields.";
 
