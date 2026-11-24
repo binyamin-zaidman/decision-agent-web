@@ -8,6 +8,7 @@ const he: Record<string, string> = {
   REGISTER_FAILED:   "ההרשמה נכשלה, נסה שוב",
   REGISTER_SUCCESS:  "נרשמת בהצלחה ✅ בדוק את המייל שלך לאימות",
   DECISION_CREATE_FAILED: "יצירת החלטה נכשלה, נסה שוב",
+  REQUEST_REJECTED: "הבקשה נדחתה. רענן את הדף ונסה שוב.",
 
   // labels
   LOGIN_TITLE:    "התחברות",

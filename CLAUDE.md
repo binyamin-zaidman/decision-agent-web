@@ -40,7 +40,7 @@ server.ts (bootstrap) → app.ts → routes → middleware → controllers → s
 | service | לוגיקה עסקית | לדעת על req/res |
 | repository | גישת DB בלבד (פרמטרי) | לוגיקה עסקית |
 
-**Conventions:** camelCase filenames (`userRepository.ts`, `authService.ts`). `export default { ... }` for multi-function modules; named exports for single functions. Types live in `src/types/`.
+**Conventions:** camelCase filenames (`userRepository.ts`, `authService.ts`). `export default { ... }` for multi-function modules; named exports for single functions. Types live in `src/types/`. **i18n gotcha:** `t(code)` returns `he[code] ?? code` — a missing key ships the raw English constant (e.g. `REQUEST_REJECTED`) to the page, and neither `tsc` nor a status-only test catches it. When adding any `t("NEW_CODE")`, add the `he.ts` key in the *same* change and check the rendered body.
 
 ## Database
 
@@ -66,10 +66,11 @@ Tables: `users` (id uuid, email UNIQUE, password_hash, display_name, role, creat
 - **Roles are read fresh from the DB on every protected request — never from the session.** `requireRole` looks the user up by `req.session.userId` and checks `user.role` live. A role cached in the session is stale: a demotion wouldn't bite until re-login. Fresh lookup = instant revocation, the same reason we chose sessions over JWT.
 - **The owner of a record is derived from the session, never from the URL or body.** For "my X" (profile edit) take no `id` from the client at all — scope the query to `req.session.userId` (`WHERE id = $session`). An `id` in the URL/body is attacker-controlled input; trusting it is IDOR. (When an id must appear — Phase 6 `/decisions/:id` — add `AND user_id = $session` and return 404, not 403, for "not yours".)
 - **helmet's default `Referrer-Policy: no-referrer` breaks the Origin/Referer CSRF check.** On a form-submit navigation it makes the browser send `Origin: null` and no `Referer` (fetch/curl are unaffected — that's why it "works in curl, 403s in the browser form"). Set `referrerPolicy: { policy: "strict-origin-when-cross-origin" }` so same-origin forms carry a real Origin+Referer, and treat `Origin: "null"` as untrusted — fall through to Referer, never accept it as a valid origin.
+- **Registration is enumeration-safe (closed in Phase 5, verified live in Phase 10).** Email-exists and new-email both return an identical `200 REGISTER_SUCCESS`; the truth is conveyed only by the email sent (verification link vs. "account already exists" notice). Timing is equal — the breach check and argon2 hash run *before* the insert in both paths, and the `23505` catch does no extra work. The attack battery confirmed byte-identical response bodies.
+- **The central error handler honors `err.status`/`err.statusCode` for client errors.** A 4xx raised by the framework (csrf-sync's `403`, body-parser's `400`/`413`) keeps its status; only genuine faults become a generic `500`. Hardcoding `500` silently downgraded every CSRF rejection to `500` — wrong semantics, and it masks attack patterns in monitoring (A09). The client always gets a generic message page (never a stack trace); the full error is logged server-side only for 5xx.
 
 ## Known debt
 
-- **User enumeration on registration:** `400` (email exists) vs `200` (new) reveals who has an account. Timing is closed; the *response* is not. Proper fix = identical response + truth conveyed via email → **Phase 5**.
 - **Email delivery is the console stub (Phase 8).** `mailer.sendMail` only `console.log`s — reminders, reset and verification mails never actually leave. Real SMTP / transactional provider (SPF/DKIM/DMARC, secrets, STARTTLS) deferred.
 - **`claimDue` is single-worker-safe only (Phase 8).** The atomic `sent_at IS NULL` guard on the `UPDATE` prevents double-send within one process; running multiple app instances would need `FOR UPDATE SKIP LOCKED` in the batch subquery.
 
