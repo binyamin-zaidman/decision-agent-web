@@ -17,6 +17,7 @@ const schema = z.object({
   SMTP_USER: z.string().optional(),
   SMTP_PASS: z.string().optional(),
   MAIL_FROM: z.string().optional(),
+  CHROMIUM_PATH: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
