@@ -12,6 +12,11 @@ const schema = z.object({
   SESSION_SECRET: z.string().min(32), 
   APP_ORIGIN: z.url(),
   ANTHROPIC_API_KEY: z.string().min(1),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().positive().optional(),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASS: z.string().optional(),
+  MAIL_FROM: z.string().optional(),
 });
 
 const parsed = schema.safeParse(process.env);
