@@ -12,14 +12,16 @@ import { config } from "../config";
 const TOKEN_TTL_MS = 60 * 60 * 1000; // שעה
 
 async function requestReset(email: string): Promise<void> {
-  const user = await userRepository.findByEmail(email.trim().toLowerCase());          
-  if (!user) return;                                                                  
-  await passwordResetTokenRepository.deleteByUser(user.id);                           
-  const { token, tokenHash } = generateToken();                                       
-  const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);                              
-  await passwordResetTokenRepository.createPasswordResetToken(user.id, tokenHash, expiresAt); 
+  const user = await userRepository.findByEmail(email.trim().toLowerCase());
+  if (!user) return;
+  await passwordResetTokenRepository.deleteByUser(user.id);
+  const { token, tokenHash } = generateToken();
+  const expiresAt = new Date(Date.now() + TOKEN_TTL_MS);
+  await passwordResetTokenRepository.createPasswordResetToken(user.id, tokenHash, expiresAt);
   const link = `${config.APP_ORIGIN}/reset-password?token=${token}`;             
-  await mailer.sendMail({ to: user.email, ...emails.passwordReset(link) });
+  void mailer
+    .sendMail({ to: user.email, ...emails.passwordReset(link) })
+    .catch((e) => console.error("[reset] mail failed", e));
 }
 
 async function resetPassword(rawToken: string, newPassword: string): Promise<boolean> {

@@ -3,14 +3,17 @@ import { config } from "../config";
 
 export type Mail = { to: string; subject: string; body: string };
 
+const port = config.SMTP_PORT ?? 465;
+const secure = port === 465;
 // Build the transport once — only if SMTP is configured.
 // No SMTP (e.g. dev) → fall back to the console stub, so nothing breaks.
 const transport =
   config.SMTP_HOST && config.SMTP_USER && config.SMTP_PASS
     ? nodemailer.createTransport({
         host: config.SMTP_HOST,
-        port: config.SMTP_PORT ?? 465,
-        secure: (config.SMTP_PORT ?? 465) === 465, // 465 = TLS from the start
+        port,
+        secure,
+        requireTLS: !secure,                 // ← 587: חובה STARTTLS, אחרת נכשל (fail-closed)
         auth: { user: config.SMTP_USER, pass: config.SMTP_PASS },
       })
     : null;

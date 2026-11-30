@@ -14,7 +14,9 @@ async function createInvite(decisionId: string, invitedEmail: string): Promise<v
   const expiresAt = new Date(Date.now() + TTL);
   await decisionInviteRepository.create(decisionId, invitedEmail, tokenHash, expiresAt);
   const link = `${config.APP_ORIGIN}/invites/accept?token=${token}`;
-  await mailer.sendMail({ to: invitedEmail, ...emails.decisionShared(link) });
+  void mailer
+  .sendMail({ to: invitedEmail, ...emails.decisionShared(link) })
+  .catch((e) => console.error("[invite] mail failed", e));
 }
 
 async function acceptInvite(rawToken: string, userId: string): Promise<string> {

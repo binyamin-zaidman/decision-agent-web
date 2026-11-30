@@ -1,6 +1,8 @@
 import { pool } from "../db/pool";
 import { DueReminder, ReminderRow } from "../types/reminderType";
 
+
+const MAX_ATTEMPTS = 3;
 async function claimDue(): Promise<DueReminder[]> {
   const result = await pool.query(
   `UPDATE reminders r SET sent_at = now() 
@@ -8,12 +10,12 @@ async function claimDue(): Promise<DueReminder[]> {
     WHERE r.user_id = u.id
     AND r.sent_at IS NULL 
     AND r.id IN (
-    SELECT id FROM reminders
-    WHERE remind_at <= now() AND sent_at IS NULL
+      SELECT id FROM reminders
+    WHERE remind_at <= now() AND sent_at IS NULL AND attempts < $1
     ORDER BY remind_at
     LIMIT 100
   )
-RETURNING r.*, u.email;`
+RETURNING r.*, u.email;`,[MAX_ATTEMPTS]
   );
   return result.rows;
 }
@@ -29,4 +31,11 @@ async function create(
   );
   return result.rows[0];
 }
-export default { claimDue, create };
+
+async function releaseClaim(id: string): Promise<void> {
+ await pool.query(
+    `UPDATE reminders SET sent_at = NULL, attempts = attempts + 1 WHERE id = $1`,
+    [id]
+  );
+}
+export default { claimDue, create, releaseClaim };
