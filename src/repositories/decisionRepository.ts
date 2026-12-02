@@ -1,5 +1,5 @@
 import { pool } from "../db/pool";
-import { DecisionRow } from "../types/decisionType";
+import { DecisionRow, DecisionListRow } from "../types/decisionType";
 import { DecisionResult } from "../validation/decisionSchema";
 
 async function create(userId: string, prompt: string, result:DecisionResult, model: string): Promise<DecisionRow> {
@@ -38,9 +38,16 @@ async function findByIdForUser(id: string, userId: string): Promise<DecisionRow 
 }
 
 
-async function findByUser(userId: string): Promise<DecisionRow[]> {
+async function findByUser(userId: string): Promise<DecisionListRow[]> {
   const result = await pool.query(
-    "SELECT * FROM decisions WHERE user_id = $1 ORDER BY created_at DESC",
+    `SELECT d.*, (d.user_id = $1) AS owned
+       FROM decisions d
+      WHERE d.user_id = $1
+         OR EXISTS (
+           SELECT 1 FROM decision_shares s
+           WHERE s.decision_id = d.id AND s.shared_with = $1
+         )
+      ORDER BY d.created_at DESC`,
     [userId]
   );
   return result.rows;

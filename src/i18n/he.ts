@@ -76,6 +76,7 @@ const he: Record<string, string> = {
   ACTION_LOGOUT:            "התנתק",
   ACTION_BACK_TO_DECISIONS: "← חזרה לכל ההחלטות",
   ACTION_BACK_TO_DECISION:  "חזרה להחלטה",
+  DECISION_SHARED_WITH_YOU: "משותף איתך",
 
   // free text / messages
   ME_LOGGED_IN:             "מחובר ✅",

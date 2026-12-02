@@ -8,3 +8,6 @@ export interface DecisionRow {
   model: string;
   created_at: Date;
 }
+export interface DecisionListRow extends DecisionRow {
+  owned: boolean;
+}
