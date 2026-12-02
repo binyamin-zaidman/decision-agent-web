@@ -20,7 +20,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "start": "tsx src/server.ts"
+    "start": "NODE_ENV=production tsx src/server.ts"
   },
   "devDependencies": {
     "@types/connect-pg-simple": "^7.0.3",

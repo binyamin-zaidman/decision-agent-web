@@ -65,7 +65,8 @@ async function shareDecision(req: Request, res: Response) {
   } catch (err) {
     if (err instanceof NotFoundError)
       return res.status(404).render("message", { code: "DECISION_NOT_FOUND" });
-    throw err;
+    console.error("share decision failed:", err);
+    return res.status(500).render("message", { code: "SHARE_FAILED" });
   }
 }
 
