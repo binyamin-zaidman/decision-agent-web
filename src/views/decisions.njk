@@ -9,6 +9,7 @@
     {% for d in decisions %}
     <li>
       <a href="/decisions/{{ d.id }}">{{ d.prompt }}</a>
+      {% if not d.owned %}<span class="badge">{{ t("DECISION_SHARED_WITH_YOU") }}</span>{% endif %}
       <small>{{ d.created_at }}</small>
     </li>
     {% endfor %}
